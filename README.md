@@ -20,7 +20,9 @@ Arcadia 是《网络应用架构设计与开发》课程的数字游戏商城项
 
 ## 当前进度
 
-S1 系统详细设计于 2026 年 12 月 4 日冻结。当前完成仓库和设计基线整理，S2 UI/UX 设计、S3 工程初始化及业务实现、测试、部署待开展。
+S1 系统详细设计于 2026 年 12 月 4 日冻结。S2.1 产品定位、S2.2 页面规划和 S2.3 视觉规范已定稿，S2.4 完成覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合审查和 S3 工程初始化待开展。
+
+[交互原型的运行方式和功能清单](docs/prototypes/s2.3/README.md) · [浏览器截图](docs/prototypes/s2.3/SCREENSHOTS.md) · [交互验证记录](docs/prototypes/s2.3/browser-checks.txt)
 
 ## 正式设计文档
 
@@ -29,6 +31,9 @@ S1 系统详细设计于 2026 年 12 月 4 日冻结。当前完成仓库和设�
 - [S1.3 API 接口设计 V1.0](docs/design/Arcadia-S1.3-API接口设计-V1.0.md)
 - [S1.4 工程结构设计 V1.0](docs/design/Arcadia-S1.4-工程结构设计-V1.0.md)
 - [S1.5 系统设计综合审查 V1.1（最终冻结版，含 A01 邮件重试修订）](docs/design/Arcadia-S1.5-系统设计综合审查-V1.1.md)
+- [S2.1 产品定位与视觉风格设计 V1.0](docs/design/Arcadia-S2.1-产品定位与视觉风格设计-V1.0.md)
+- [S2.2 信息架构与页面规划 V1.0](docs/design/Arcadia-S2.2-信息架构与页面规划-V1.0.md)
+- [S2.3 视觉设计规范 V1.0](docs/design/Arcadia-S2.3-视觉设计规范-V1.0.md)
 
 开发约定见 [AGENTS.md](AGENTS.md)，协作过程见 [AI 使用记录](docs/ai-usage.md)。
 

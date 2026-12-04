@@ -1,25 +1,34 @@
-Chromium set_content; file navigation blocked in environment (separate probe)
-01-home-dark.png: / PLAYER dark
-02-home-light.png: / PLAYER light
-03-browse-dark.png: browse PLAYER dark
-04-detail-dark.png: games/2 PLAYER dark
-05-detail-light.png: games/2 PLAYER light
-06-cart-light.png: cart PLAYER light
-07-checkout-dark.png: checkout PLAYER dark
-Mock quote→create order→pay→entitlement/cart removal passed
-10-library-dark.png: library PLAYER dark
-11-wishlist-light.png: wishlist PLAYER light
-12-profile-light.png: profile PLAYER light
-13-login-dark.png: login GUEST dark
-14-admin-dashboard-light.png: admin ADMIN light
-15-admin-dashboard-dark.png: admin ADMIN dark
-16-admin-games-light.png: admin/games ADMIN light
-17-admin-edit-dark.png: admin/games/2/edit ADMIN dark
-18-admin-emails-dark.png: admin/email-tasks ADMIN dark
-19-style-light.png: style PLAYER light
-25 formal views reached and rendered h1 without JS errors
-ADMIN player-only route denied; guest purchase prompt shown
-Browse free filter passed
-390px home no horizontal overflow
-No uncaught page errors. Remote images intentionally blocked in screenshots; use offline fallback. No real API/auth/transaction verification.
-Additional view screenshots: 21-orders-dark.png, 22-library-detail-dark.png, 23-register-light.png, 24-admin-taxonomy-light.png, 25-admin-promotions-light.png, 26-admin-orders-light.png, 27-admin-users-light.png, 28-admin-reports-light.png, 29-admin-logs-light.png, 30-error-403-dark.png, 31-error-404-light.png; no uncaught JS errors.
+Arcadia S2.4 V1.0 浏览器验证
+2026-12-05 · Chromium / Playwright · localhost 静态 HTTP · 使用独立浏览器上下文
+
+页面访问
+- 逐一打开 S2.2 的 25 个视图，核对标题、路由及所需身份。商品创建和编辑在同一视图上分别操作。
+- 验证游客登录拦截、玩家与管理员入口差异、管理员登录后返回原商品编辑页、403 和 404。
+
+商城与账户
+- 键盘打开及关闭账户菜单，验证搜索、标签筛选、价格区间错误、免费筛选、分页和刷新后恢复查询。
+- 打开游戏大图，用 Escape 关闭；核对本地封面、宣传图和截图加载。
+- 验证登录失败、登录回到原详情、注册后手动登录、登出、昵称保存、PNG 头像上传及移除、改密后凭邮箱重新登录。
+- 验证取消和恢复收藏、游戏库搜索、已购详情只读、切换账户后购物车/订单/游戏库隔离。
+
+模拟交易
+- 浏览与商品详情 → 购物车或立即购买 → 选中条目报价 → 创建订单 → 模拟支付 → 授权到账。历史订单和购物车同步更新。
+- 新玩家完成零元领取。下架商品阻止结算；变价展示原报价和新报价，必须再次确认。
+- 下单结果未知后重放保持同一订单；从历史确认原订单后可发起新购买。取消及过期阻止继续支付，保留可购买的购物车条目。
+- 支付明确失败保留原订单；结果未知时查询原订单。覆盖暂不可查询、仍待支付和已完成。隔离同时存在的两笔订单的支付结果提示。
+- 模拟购买登记后台日志、邮件任务及权益；运营总览的模拟成交额和趋势更新为本次测试的 ¥288.00。
+
+管理后台
+- 草稿创建、缺简介/缺封面拒绝上架、保存分类标签、上传封面及截图，上架后商城看得到商品及截图。
+- 验证截图替换、重排、删除和在售封面保护；下架后归档，归档商品的历史订单和已购详情仍可查看。
+- 验证分类新增、编辑、删除及有引用时拒删，促销新增、筛选、启停和商城活动价，客户查询与禁用/启用。
+- 客户详情的 userId 查询带入订单列表，订单详情展示历史快照且为只读。验证报表时区筛选、浏览日志和邮件任务。
+- 失败邮件按 A01 安排同一任务的新周期，状态变为待处理、retryCount 为 0、lastError 为 null，上一周期错误进入 Mock 运维日志。
+
+视觉、键盘与素材
+- 320、390、768、1100px 下 17 个主要视图，加 390px 邮件抽屉，共 69 次宽度检查。页面无横向溢出，宽表格在表格区域内滚动。
+- 浅色、深色及跟随系统偏好刷新后保留。浅色失败标签实测 6.13:1。抽屉支持 Tab、Escape 及关闭后返回原触发控件。
+- 31 张 V1.0 截图已重拍。25 视图巡检未发起外部图片请求，截图批次未发现解码失败的图片。
+- 本地素材 11 张，包括 5 张封面、3 张宣传图、3 张游戏截图。另 2 款游戏的截图请求重试后超时，详见原型 README。
+
+以上浏览器场景通过，未观察到未捕获的页面脚本异常。验证范围为 Mock 前端交互。

@@ -1,6 +1,6 @@
-# Arcadia 自身原型截图索引
+# Arcadia S2.4 V1.0 原型截图
 
-以下 25 个正式视图对应的是本地 Chromium 渲染截图（离线占位素材），不是第三方官网截图。
+以下截图由 Chromium 访问本地 V1.0 原型生成。桌面尺寸为 1440 × 960，窄屏首页为 390 × 844。商品图片来自已保存的本地游戏素材。
 
 | 页面 | Arcadia 原型截图 |
 | --- | --- |
@@ -29,3 +29,5 @@
 | A10 邮件任务 EmailTaskView | [18-admin-emails-dark.png](screenshots/18-admin-emails-dark.png) |
 | E01 403 | [30-error-403-dark.png](screenshots/30-error-403-dark.png) |
 | E02 404 | [31-error-404-light.png](screenshots/31-error-404-light.png) |
+
+补充截图见[浅色首页](screenshots/02-home-light.png)、[浅色商品详情](screenshots/05-detail-light.png)、[支付成功](screenshots/09-order-success-dark.png)、[深色运营总览](screenshots/15-admin-dashboard-dark.png)、[视觉规范样板](screenshots/19-style-light.png)和[窄屏首页](screenshots/20-mobile-dark.png)。

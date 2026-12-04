@@ -1,0 +1,22 @@
+# Maven 和 Vite 构建产物
+/backend/target/
+/frontend/dist/
+/frontend/coverage/
+node_modules/
+
+# 运行日志
+logs/
+*.log
+
+# 本地环境变量和 Docker Compose 覆盖
+.env
+.env.*
+!.env.example
+/docker-compose.override.yml
+/docker-compose.override.yaml
+
+# 本地 IDE 配置和编译输出
+.idea/
+.vscode/
+*.iml
+/backend/out/

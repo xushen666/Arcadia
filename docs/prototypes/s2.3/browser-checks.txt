@@ -1,0 +1,25 @@
+Chromium set_content; file navigation blocked in environment (separate probe)
+01-home-dark.png: / PLAYER dark
+02-home-light.png: / PLAYER light
+03-browse-dark.png: browse PLAYER dark
+04-detail-dark.png: games/2 PLAYER dark
+05-detail-light.png: games/2 PLAYER light
+06-cart-light.png: cart PLAYER light
+07-checkout-dark.png: checkout PLAYER dark
+Mock quote→create order→pay→entitlement/cart removal passed
+10-library-dark.png: library PLAYER dark
+11-wishlist-light.png: wishlist PLAYER light
+12-profile-light.png: profile PLAYER light
+13-login-dark.png: login GUEST dark
+14-admin-dashboard-light.png: admin ADMIN light
+15-admin-dashboard-dark.png: admin ADMIN dark
+16-admin-games-light.png: admin/games ADMIN light
+17-admin-edit-dark.png: admin/games/2/edit ADMIN dark
+18-admin-emails-dark.png: admin/email-tasks ADMIN dark
+19-style-light.png: style PLAYER light
+25 formal views reached and rendered h1 without JS errors
+ADMIN player-only route denied; guest purchase prompt shown
+Browse free filter passed
+390px home no horizontal overflow
+No uncaught page errors. Remote images intentionally blocked in screenshots; use offline fallback. No real API/auth/transaction verification.
+Additional view screenshots: 21-orders-dark.png, 22-library-detail-dark.png, 23-register-light.png, 24-admin-taxonomy-light.png, 25-admin-promotions-light.png, 26-admin-orders-light.png, 27-admin-users-light.png, 28-admin-reports-light.png, 29-admin-logs-light.png, 30-error-403-dark.png, 31-error-404-light.png; no uncaught JS errors.

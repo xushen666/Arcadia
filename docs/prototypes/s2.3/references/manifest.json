@@ -1,0 +1,389 @@
+{
+  "sources": [
+    {
+      "id": "home",
+      "page": "商城首页 / 双层导航",
+      "site": "Epic Games Store",
+      "url": "https://store.epicgames.com/",
+      "screenshotLabel": "Game File 实际界面报道（历史截图）",
+      "sourcePage": "https://www.gamefile.news/p/tim-sweeney-epic-games-store-xbox-playstation-switch",
+      "imageUrl": "https://substackcdn.com/image/fetch/%24s_%21f3Iu%21%2Cw_1200%2Ch_675%2Cc_fill%2Cf_jpg%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Cg_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F286a99de-60e0-4cd1-ab23-bc87d02725a6_2946x1818.png",
+      "designUse": "导航与精选陈列；Arcadia 首页仅使用 coverUrl，不能照搬横幅字段。"
+    },
+    {
+      "id": "browse",
+      "page": "浏览 / 搜索 / 筛选",
+      "site": "Epic Games Store",
+      "url": "https://store.epicgames.com/browse?lang=en-US",
+      "screenshotLabel": "Baymard 2025 实际页面截图（案例）",
+      "sourcePage": "https://baymard.com/ux-benchmark/case-studies/epicgames",
+      "imageUrl": "https://baymard-assets.imgix.net/benchmark_webpages/screenshots/22857/original/screencapture-store-epicgames-en-US-c-action-games-2025-02-24-15_19_10-74f77b6ebfd1ca6e44fe5be43bd88b47.png?auto=format&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0&h=3840&q=50&w=3840",
+      "designUse": "右侧筛选、封面网格、排序。"
+    },
+    {
+      "id": "detail",
+      "page": "游戏详情",
+      "site": "Epic Games Store",
+      "url": "https://store.epicgames.com/p/cyberpunk-2077?lang=en-US",
+      "screenshotLabel": "Baymard 2025 实际页面截图（案例）",
+      "sourcePage": "https://baymard.com/ux-benchmark/case-studies/epicgames",
+      "imageUrl": "https://baymard-assets.imgix.net/benchmark_webpages/screenshots/22894/original/epic-pdp-d-53f8cefc36818304e59aac0564a6d984.png?auto=format&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0&h=3840&q=50&w=3840",
+      "designUse": "左侧媒体与介绍、右侧价格和操作；不增加评价、DLC 或真实支付。"
+    },
+    {
+      "id": "cart",
+      "page": "购物车",
+      "site": "Epic 官方购物车发布说明",
+      "url": "https://store.epicgames.com/news/introducing-the-epic-games-store-shopping-cart?lang=en-US",
+      "screenshotLabel": "Engadget 发布报道（2021 历史截图）",
+      "sourcePage": "https://www.engadget.com/epic-games-store-shopping-cart-210346967.html",
+      "imageUrl": "https://s.yimg.com/ny/api/res/1.2/SjPIAzUxr7UwxSNFDq9VTg--/YXBwaWQ9aGlnaGxhbmRlcjt3PTEyNDI7aD02OTk-/https%3A/s.yimg.com/os/creatr-uploaded-images/2021-12/a391a950-592f-11ec-baf8-7d0adf8a464e",
+      "designUse": "条目与金额摘要分栏。"
+    },
+    {
+      "id": "checkout",
+      "page": "结算 / 支付",
+      "site": "Epic 官方结算帮助",
+      "url": "https://www.epicgames.com/help/c-32735058/c-31292734/a22108375?lang=en-US",
+      "screenshotLabel": "Epic 官方 Fab 文档截图（相邻产品，不是 EGS 当前结算页）",
+      "sourcePage": "https://dev.epicgames.com/documentation/en-us/unreal-engine/fab-window-in-unreal-engine",
+      "imageUrl": "https://dev.epicgames.com/community/api/documentation/image/62480bc9-a170-42c7-a179-07fac54c019e?resizing_type=fit",
+      "designUse": "借鉴金额摘要及确认层级；不复制银行卡、钱包、优惠券。"
+    },
+    {
+      "id": "library",
+      "page": "个人游戏库",
+      "site": "Epic 官方 Launcher",
+      "url": "https://launcher.epicgames.com/",
+      "screenshotLabel": "Digital Trends 实际 Launcher 界面报道",
+      "sourcePage": "https://www.digitaltrends.com/gaming/epic-is-improving-its-game-launcher-with-a-long-overdue-speed-boost-and-plenty-of-new-features/",
+      "imageUrl": "https://www.digitaltrends.com/tachyon/2026/06/Epic-Games-Launcher.jpg?resize=1730%2C1038",
+      "designUse": "仅借鉴封面陈列；Arcadia 是 Web 游戏库，不显示下载或启动。"
+    },
+    {
+      "id": "light",
+      "page": "浅色主题 / 商品网格",
+      "site": "PlayStation Store",
+      "url": "https://store.playstation.com/en-us/pages/browse/",
+      "screenshotLabel": "TweakTown 实际页面报道（历史截图）",
+      "sourcePage": "https://www.tweaktown.com/news/106727/ready-or-not-currently-outselling-call-of-duty-on-consoles-sells-2-million-copies-in-weeks/index.html",
+      "imageUrl": "https://static.tweaktown.com/news/1/0/106727_32_ready-or-not-hits-2-million-sales-on-consoles_full.png",
+      "designUse": "白色背景、内容留白、价格层级。"
+    },
+    {
+      "id": "admin",
+      "page": "后台表格 / 编辑 / 管理",
+      "site": "Element Plus 官方表格",
+      "url": "https://element-plus.org/en-US/component/table",
+      "screenshotLabel": "mall-admin-web 项目公开示例（真实项目示例截图）",
+      "sourcePage": "https://gitee.com/macrozheng/mall-admin-web",
+      "imageUrl": "https://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/project/mall_admin_show.png",
+      "designUse": "表格、筛选、操作栏；不复制实体库存和物流字段。"
+    },
+    {
+      "id": "account",
+      "page": "个人资料 / 登录注册",
+      "site": "Epic 官方账户帮助",
+      "url": "https://www.epicgames.com/help/c-45487929/c-40721840/a12277719",
+      "screenshotLabel": "官方登录入口（未取得页面截图）",
+      "sourcePage": "https://www.epicgames.com/id/login",
+      "imageUrl": "",
+      "designUse": "单列认证表单、个人信息。"
+    },
+    {
+      "id": "orders",
+      "page": "订单列表 / 详情",
+      "site": "Epic 官方购买记录帮助",
+      "url": "https://www.epicgames.com/help/c-32735058/c-31292734/how-can-i-find-my-purchase-history-with-epic-games-a18163688",
+      "screenshotLabel": "交易记录需登录（未取得实际截图）",
+      "sourcePage": "https://www.epicgames.com/account/transactions",
+      "imageUrl": "",
+      "designUse": "历史记录及收据；不暴露邮件任务。"
+    },
+    {
+      "id": "wishlist",
+      "page": "愿望单",
+      "site": "Epic 官方愿望单帮助",
+      "url": "https://www.epicgames.com/help/c-32735058/c-Trending_0/a20128508?lang=en-US",
+      "screenshotLabel": "官方说明（未取得实际列表截图）",
+      "sourcePage": "https://store.epicgames.com/",
+      "imageUrl": "",
+      "designUse": "收藏与移除、加入购物车。"
+    },
+    {
+      "id": "dashboard",
+      "page": "统计报表 / 总览",
+      "site": "ECharts 示例",
+      "url": "https://echarts.apache.org/examples/en/index.html",
+      "screenshotLabel": "Element Plus 容器与表格示例（未独立取得总览截图）",
+      "sourcePage": "https://element-plus.org/en-US/component/container",
+      "imageUrl": "",
+      "designUse": "统一导航、数据指标、趋势和排名。"
+    },
+    {
+      "id": "forms",
+      "page": "编辑 / 弹窗 / 抽屉",
+      "site": "Element Plus Dialog",
+      "url": "https://element-plus.org/en-US/component/dialog",
+      "screenshotLabel": "Element Plus 组件总览",
+      "sourcePage": "https://element-plus.org/en-US/component/overview.html",
+      "imageUrl": "",
+      "designUse": "使用成熟的表单、抽屉与弹窗，不新建通用组件体系。"
+    },
+    {
+      "id": "errors",
+      "page": "403 / 404 与空态",
+      "site": "Element Plus Result",
+      "url": "https://element-plus.org/en-US/component/result.html",
+      "screenshotLabel": "组件规范参考（未取得独立站点错误页截图）",
+      "sourcePage": "https://element-plus.org/en-US/component/overview.html",
+      "imageUrl": "",
+      "designUse": "简洁状态说明及返回入口。"
+    }
+  ],
+  "provided": [
+    [
+      "首页 Baymard 原图链接",
+      "https://images.openai.com/static-rsc-4/_Hl-NfAdQQEo0VS990BhbYV7pf3Q20AIzeooa8LPYR6koIRsrjCBe45uUm0GhsaMpfa3VNhGqzGw59ugUkMYBC7ZTR9iNdOk0n2lC8IB9odXoM5zEhKPEqMVNbuYO8rfGrWjnwKmBnOCAQvwCqGNXZi7lLOTfsIqUOY84R_KSno?purpose=inline"
+    ],
+    [
+      "浏览 Baymard 原图链接",
+      "https://images.openai.com/static-rsc-4/vbip8omvUjMABcWaTqWqjeVpYp6y24cr9aTllxq31fpaQSJFmS3aCbXxDOZ7ZIhY5dLFLfEBzHXpprb5zxLq-8oxSLUpn9qKmcoNuL_IYepmWo9oig3tpOXzfwesc1AQhQP5aK5Sex4McFqpNAF1_7zEBn5cQDyMuijpTRcbVVs?purpose=inline"
+    ],
+    [
+      "详情 Baymard 原图链接",
+      "https://images.openai.com/static-rsc-4/bSW-f-yKwGz-PL7JigXVzBsjpeB2K4YeHvOzB98R2OJTVqwlMD0ZosSYxLkDBiy4p9TwFltTbvCckPbxRHe8AgCim1icpIBmhwIpJyuN2qJ9wd7cVPOZnlgpfxYtEJs7dybKRQyblbJ4T2w_ME5VUY5niBU9C4BliJIrUfCtfVk?purpose=inline"
+    ],
+    [
+      "购物车 3楼猫原图链接",
+      "https://images.openai.com/static-rsc-4/39oC3DKOxVuoriPaQUxjsfEIhbKT-rEfRLEGCzAtF2HnBF-1Nm7QCAZOkBSvXf81k6F97-apwbSYLJpF6YqX6Ps1qQG1CS4RkFDyhVQOGm8wI8wXhhpFck1L0UyjZoEWzXS9XHjf4LOQYHHlU9V-ACtthTNS7LQg9lvZQAXDA8E?purpose=inline"
+    ],
+    [
+      "结算 SIGONO 原图链接",
+      "https://images.openai.com/static-rsc-4/fh4cvA-gaWdl2AaYTD3D_ZCxaSQhn2hNcCuFZx4P8-rgBJs8FjxDfJggQk-wwI4jpIRGwefBz3IQDXdiFV6Bh6MzFmACQCcxACB7ALT7KSKDJDYt9ywFMzw-bQecdIbiTbSenStgohq5VtkoArI2DLJR3qKrp6K6oQFgCMPNIMA?purpose=inline"
+    ],
+    [
+      "游戏库 Digital Trends 原图链接",
+      "https://images.openai.com/static-rsc-4/YOGE3KyAeI-Hr0ejRkgOJ9_qXdXxGdmIt0z1t0EqKQaRundPTCprU8zuwNDWcP3Qrv1g2Odjvt-rOJYT6wUYIUNK8noi8DaCbYGQ30yckorisnCAAF_JzjL3FXiYbpFa-exr05qPO0bFUgp3XxS9d6n0nZt9-aY3ADQCdfLVQ5Q?purpose=inline"
+    ]
+  ],
+  "gameAssets": [
+    {
+      "id": "1",
+      "name": "Black Myth: Wukong",
+      "coverUrl": "https://assets.games.gg/black_myth_wukong_image_cover_417709c26c.jpg",
+      "coverSource": "https://games.gg/ko/black-myth-wukong/",
+      "source": "https://store.steampowered.com/app/2358720/Black_Myth_Wukong/",
+      "heroUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg?t=1760601605"
+    },
+    {
+      "id": "2",
+      "name": "Cyberpunk 2077",
+      "coverUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202008/0416/zQQg225xOUnIVN8ND2DqEPUE.jpg",
+      "coverSource": "https://www.playstation.com/de-de/games/cyberpunk-2077/",
+      "source": "https://store.epicgames.com/p/cyberpunk-2077?lang=en-US",
+      "heroUrl": "https://cdn2.unrealengine.com/egs-cyberpunk2077-cdprojektred-g1a-10-1920x1080-1b15f1171b7e.jpg?h=270&quality=medium&resize=1&w=480"
+    },
+    {
+      "id": "3",
+      "name": "ELDEN RING",
+      "coverUrl": "https://cdn11.bigcommerce.com/s-xs1cevxe43/images/stencil/1280x1280/attribute_rule_images/14474_source_1636607493.jpg",
+      "coverSource": "https://store.bandainamcoent.com/product/elden-ring-standard-edition-steam/",
+      "source": "https://store.steampowered.com/app/1245620/ELDEN_RING/",
+      "heroUrl": null
+    },
+    {
+      "id": "4",
+      "name": "Red Dead Redemption 2",
+      "coverUrl": "https://m.media-amazon.com/images/M/MV5BNzRhZjRhNTAtMGM5MS00YWRkLWE0ZmQtY2M2MjM2NmM4NTI5XkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+      "coverSource": "https://www.imdb.com/title/tt6161168/plotsummary/",
+      "source": "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+      "heroUrl": null
+    },
+    {
+      "id": "5",
+      "name": "Stardew Valley",
+      "coverUrl": "https://images.igdb.com/igdb/image/upload/t_1080p_2x/coa93h.webp",
+      "coverSource": "https://stash.games/games/stardew-valley",
+      "source": "https://store.steampowered.com/app/413150/Stardew_Valley/",
+      "heroUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1754692865"
+    }
+  ],
+  "views": [
+    {
+      "id": "P01",
+      "name": "商城首页 HomeView",
+      "route": "`/`",
+      "api": "12、46",
+      "referenceIds": "home"
+    },
+    {
+      "id": "P02",
+      "name": "浏览与搜索 BrowseView",
+      "route": "`/browse`",
+      "api": "13、15、46",
+      "referenceIds": "browse"
+    },
+    {
+      "id": "P03",
+      "name": "游戏详情 GameDetailView",
+      "route": "`/games/:gameId`",
+      "api": "14、35、46、50、51",
+      "referenceIds": "detail"
+    },
+    {
+      "id": "P04",
+      "name": "购物车 CartView",
+      "route": "`/cart`",
+      "api": "34、35、36、37",
+      "referenceIds": "cart"
+    },
+    {
+      "id": "P05",
+      "name": "结算 CheckoutView",
+      "route": "`/checkout`",
+      "api": "38、39",
+      "referenceIds": "checkout"
+    },
+    {
+      "id": "P06",
+      "name": "我的订单 OrdersView",
+      "route": "`/orders`",
+      "api": "40",
+      "referenceIds": "orders"
+    },
+    {
+      "id": "P07",
+      "name": "订单详情及支付 OrderDetailView",
+      "route": "`/orders/:orderNo`",
+      "api": "41、42、43",
+      "referenceIds": "orders,checkout"
+    },
+    {
+      "id": "P08",
+      "name": "个人游戏库 LibraryView",
+      "route": "`/library`",
+      "api": "15、47",
+      "referenceIds": "library"
+    },
+    {
+      "id": "P09",
+      "name": "已购游戏详情 LibraryDetailView",
+      "route": "`/library/:gameId`",
+      "api": "48",
+      "referenceIds": "library,detail"
+    },
+    {
+      "id": "P10",
+      "name": "愿望单 WishlistView",
+      "route": "`/wishlist`",
+      "api": "35、49、50、51",
+      "referenceIds": "wishlist,cart"
+    },
+    {
+      "id": "P11",
+      "name": "个人资料 ProfileView",
+      "route": "`/profile`",
+      "api": "04、05、06、07、08",
+      "referenceIds": "account"
+    },
+    {
+      "id": "P12",
+      "name": "登录 LoginView",
+      "route": "`/login`",
+      "api": "02",
+      "referenceIds": "account"
+    },
+    {
+      "id": "P13",
+      "name": "注册 RegisterView",
+      "route": "`/register`",
+      "api": "01",
+      "referenceIds": "account"
+    },
+    {
+      "id": "A01",
+      "name": "运营总览 DashboardView",
+      "route": "`/admin`",
+      "api": "52、53",
+      "referenceIds": "dashboard,admin"
+    },
+    {
+      "id": "A02",
+      "name": "商品管理 GameManageView",
+      "route": "`/admin/games`",
+      "api": "16、20、22",
+      "referenceIds": "admin"
+    },
+    {
+      "id": "A03",
+      "name": "商品创建与编辑 GameEditView",
+      "route": "`/admin/games/new`、`/admin/games/:gameId/edit`",
+      "api": "17、18、19、20、21、23、30、31、32、33",
+      "referenceIds": "forms,admin"
+    },
+    {
+      "id": "A04",
+      "name": "分类标签 TaxonomyManageView",
+      "route": "`/admin/taxonomy`",
+      "api": "23、24、25、26",
+      "referenceIds": "admin,forms"
+    },
+    {
+      "id": "A05",
+      "name": "促销管理 PromotionManageView",
+      "route": "`/admin/promotions`",
+      "api": "16、27、28、29",
+      "referenceIds": "admin,forms"
+    },
+    {
+      "id": "A06",
+      "name": "订单管理 OrderManageView",
+      "route": "`/admin/orders`",
+      "api": "44、45",
+      "referenceIds": "admin,orders"
+    },
+    {
+      "id": "A07",
+      "name": "客户管理 UserManageView",
+      "route": "`/admin/users`",
+      "api": "09、10、11",
+      "referenceIds": "admin,account"
+    },
+    {
+      "id": "A08",
+      "name": "统计报表 SalesReportView",
+      "route": "`/admin/reports`",
+      "api": "52、53、54",
+      "referenceIds": "dashboard"
+    },
+    {
+      "id": "A09",
+      "name": "行为日志 ActivityLogView",
+      "route": "`/admin/activity-logs`",
+      "api": "55",
+      "referenceIds": "admin"
+    },
+    {
+      "id": "A10",
+      "name": "邮件任务 EmailTaskView",
+      "route": "`/admin/email-tasks`",
+      "api": "56、57、58",
+      "referenceIds": "admin,forms"
+    },
+    {
+      "id": "E01",
+      "name": "403",
+      "route": "`/403`",
+      "api": "—",
+      "referenceIds": "errors"
+    },
+    {
+      "id": "E02",
+      "name": "404",
+      "route": "未匹配路由",
+      "api": "—",
+      "referenceIds": "errors"
+    }
+  ]
+}

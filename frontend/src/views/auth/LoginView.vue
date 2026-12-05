@@ -21,6 +21,15 @@ const password = ref('')
 const submitting = ref(false)
 const errorMessage = ref('')
 
+async function handleRestore() {
+  errorMessage.value = ''
+  await auth.retryRestore()
+  if (auth.isAuthenticated && auth.user) {
+    const rawRedirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    await router.replace(resolveSafeRedirect(rawRedirect, auth.user.role))
+  }
+}
+
 async function handleSubmit() {
   errorMessage.value = ''
   const trimmedId = identifier.value.trim()
@@ -72,6 +81,14 @@ async function handleSubmit() {
       <BrandLogo to="/" />
       <h1 id="login-heading" tabindex="-1">欢迎回来</h1>
       <p>登录以访问你的游戏库与个人服务。</p>
+
+      <div v-if="auth.isRestorationPending" role="status" class="field">
+        <p>当前登录状态暂时无法确认，已保留原凭证。{{ auth.restoreError }}</p>
+        <button type="button" class="btn full" :disabled="auth.isRestoring" @click="handleRestore">
+          {{ auth.isRestoring ? '正在恢复…' : '重试恢复登录' }}
+        </button>
+        <p>也可以使用下方表单重新登录。</p>
+      </div>
 
       <form @submit.prevent="handleSubmit">
         <div class="field">

@@ -44,12 +44,14 @@ const avatarInitial = computed(() => {
 async function loadProfile() {
   loading.value = true
   loadError.value = ''
+  const activeToken = auth.token
   try {
     const data = await fetchMyProfile()
+    if (!activeToken || auth.token !== activeToken) return
     profile.value = data
     nickname.value = data.nickname
     avatarBroken.value = false
-    auth.applyUpdatedProfile(data)
+    auth.applyUpdatedProfile(data, activeToken)
   } catch (err) {
     loadError.value = describeRequestError(err)
   } finally {
@@ -71,11 +73,13 @@ async function handleSaveNickname() {
   }
 
   savingNickname.value = true
+  const activeToken = auth.token
   try {
     const updated = await updateMyProfile({ nickname: trimmed })
+    if (!activeToken || auth.token !== activeToken) return
     profile.value = updated
     nickname.value = updated.nickname
-    auth.applyUpdatedProfile(updated)
+    auth.applyUpdatedProfile(updated, activeToken)
     showNotice('昵称已保存', 'success')
   } catch (err) {
     nicknameError.value = describeRequestError(err)
@@ -97,13 +101,15 @@ async function handleAvatarSelected(event: Event) {
   }
 
   avatarBusy.value = true
+  const activeToken = auth.token
   try {
     const res = await uploadMyAvatar(file)
+    if (!activeToken || auth.token !== activeToken) return
     avatarBroken.value = false
     if (profile.value) {
       profile.value = { ...profile.value, avatarUrl: res.avatarUrl }
     }
-    auth.applyUpdatedAvatar(res.avatarUrl)
+    auth.applyUpdatedAvatar(res.avatarUrl, activeToken)
     showNotice('头像已更新', 'success')
   } catch (err) {
     avatarMessage.value = describeRequestError(err)
@@ -116,12 +122,14 @@ async function handleRemoveAvatar() {
   if (!profile.value?.avatarUrl) return
   avatarMessage.value = ''
   avatarBusy.value = true
+  const activeToken = auth.token
   try {
     await deleteMyAvatar()
+    if (!activeToken || auth.token !== activeToken) return
     if (profile.value) {
       profile.value = { ...profile.value, avatarUrl: null }
     }
-    auth.applyUpdatedAvatar(null)
+    auth.applyUpdatedAvatar(null, activeToken)
     showNotice('头像已移除', 'success')
   } catch (err) {
     avatarMessage.value = describeRequestError(err)
@@ -146,11 +154,13 @@ async function handleChangePassword() {
   }
 
   changingPassword.value = true
+  const activeToken = auth.token
   try {
     await changeMyPassword({
       oldPassword: oldPassword.value,
       newPassword: newPassword.value,
     })
+    if (!activeToken || auth.token !== activeToken) return
     // 密码修改成功后立即清除当前 JWT 并引导重新登录（S1.3 API-06）
     auth.clearLocalSession()
     showNotice('密码已修改，请使用新密码重新登录', 'success')

@@ -47,7 +47,8 @@ export function installRouterGuards(router: Router) {
       return true
     }
 
-    if (!auth.isAuthenticated) {
+    // 503/网络故障时保留凭证，进入带恢复按钮的登录页，而非将用户当作已退出。
+    if (auth.isRestorationPending || !auth.isAuthenticated) {
       return {
         path: '/login',
         query: { redirect: to.fullPath },

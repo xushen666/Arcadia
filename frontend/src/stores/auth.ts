@@ -30,6 +30,8 @@ export const useAuthStore = defineStore('auth', () => {
   const sessionExpiredNotice = ref<boolean>(false)
 
   const isAuthenticated = computed(() => Boolean(token.value && user.value))
+  const isRestorationPending = computed(() => Boolean(token.value && !user.value && restoreError.value))
+  const isRestoring = computed(() => initializingPromise.value !== null)
   const role = computed<UserRole | 'GUEST'>(() => (user.value ? user.value.role : 'GUEST'))
   const isPlayer = computed(() => role.value === 'PLAYER')
   const isAdmin = computed(() => role.value === 'ADMIN')
@@ -65,11 +67,11 @@ export const useAuthStore = defineStore('auth', () => {
   })
 
   async function ensureInitialized(): Promise<void> {
-    if (initialized.value) return
     if (initializingPromise.value) {
       await initializingPromise.value
       return
     }
+    if (initialized.value) return
     if (!token.value) {
       initialized.value = true
       return
@@ -89,17 +91,27 @@ export const useAuthStore = defineStore('auth', () => {
           if (token.value === activeToken) {
             clearLocalSession()
           }
-        } else {
-          // 503 或网络抖动不误注销，保留令牌并标记暂不可确认
+        } else if (token.value === activeToken) {
+          // 503 或网络抖动不误注销，保留令牌；显式重试后恢复身份。
           restoreError.value = info.message
         }
       } finally {
-        initialized.value = true
+        if (token.value === activeToken) initialized.value = true
         initializingPromise.value = null
       }
     })()
     initializingPromise.value = task
     await task
+  }
+
+  async function retryRestore(): Promise<void> {
+    if (initializingPromise.value) {
+      await initializingPromise.value
+      return
+    }
+    if (!token.value || user.value) return
+    initialized.value = false
+    await ensureInitialized()
   }
 
   async function login(payload: LoginPayload): Promise<LoginResult> {
@@ -124,15 +136,17 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = profile
       restoreError.value = ''
     }
-    return profile
+    return token.value === activeToken ? profile : null
   }
 
-  function applyUpdatedProfile(profile: UserProfile) {
-    user.value = profile
+  function applyUpdatedProfile(profile: UserProfile, expectedToken: string | null) {
+    if (expectedToken && token.value === expectedToken && user.value?.id === profile.id) {
+      user.value = profile
+    }
   }
 
-  function applyUpdatedAvatar(avatarUrl: string | null) {
-    if (user.value) {
+  function applyUpdatedAvatar(avatarUrl: string | null, expectedToken: string | null) {
+    if (expectedToken && token.value === expectedToken && user.value) {
       user.value = { ...user.value, avatarUrl }
     }
   }
@@ -146,13 +160,15 @@ export const useAuthStore = defineStore('auth', () => {
       clearLocalSession()
       return
     }
+    const activeToken = token.value
     try {
       await logoutAccount()
-      clearLocalSession()
+      if (token.value === activeToken) clearLocalSession()
     } catch (err) {
       const info = extractApiError(err)
       if (info.status === 401) {
-        clearLocalSession()
+        // 拦截器可能已清除此令牌；不得清除随后登录的新账户。
+        if (token.value === activeToken) clearLocalSession()
         return
       }
       throw err
@@ -166,6 +182,9 @@ export const useAuthStore = defineStore('auth', () => {
     restoreError,
     sessionExpiredNotice,
     isAuthenticated,
+    isRestorationPending,
+    isRestoring,
+    retryRestore,
     role,
     isPlayer,
     isAdmin,

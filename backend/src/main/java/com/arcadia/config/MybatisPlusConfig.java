@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
     basePackages = {
         "com.arcadia.user.mapper",
         "com.arcadia.catalog.mapper",
+        "com.arcadia.library.mapper",
         "com.arcadia.operation.mapper",
         "com.arcadia.infrastructure.storage"
     },

@@ -19,6 +19,9 @@ import java.time.*;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.TransactionException;
+import org.springframework.dao.DataAccessException;
 import static com.arcadia.catalog.service.impl.CatalogRules.*;
 // AI 辅助生成（S4.2）：公开缓存不含用户状态，VIEW 在每次成功详情中登记。
 @Service
@@ -26,9 +29,10 @@ public class GameQueryServiceImpl implements GameQueryService {
     private final GameMapper games; private final GameQueryMapper query; private final GameTermMapper terms;
     private final GameMediaMapper media; private final GamePriceService price; private final TaxonomyService taxonomy;
     private final FileStorageService storage; private final CatalogCache cache; private final ActivityLogService logs;
+    private final TransactionTemplate tx;
     public GameQueryServiceImpl(GameMapper games,GameQueryMapper query,GameTermMapper terms,GameMediaMapper media,
-            GamePriceService price,TaxonomyService taxonomy,FileStorageService storage,CatalogCache cache,ActivityLogService logs){
-        this.games=games;this.query=query;this.terms=terms;this.media=media;this.price=price;this.taxonomy=taxonomy;this.storage=storage;this.cache=cache;this.logs=logs;
+            GamePriceService price,TaxonomyService taxonomy,FileStorageService storage,CatalogCache cache,ActivityLogService logs,TransactionTemplate tx){
+        this.games=games;this.query=query;this.terms=terms;this.media=media;this.price=price;this.taxonomy=taxonomy;this.storage=storage;this.cache=cache;this.logs=logs;this.tx=tx;
     }
     private record Projection(Game game,List<TermVO> categories,List<TermVO> tags,List<MediaVO> media,Promotion promotion,BigDecimal current,int discount) {
         String url(MediaType type){return media.stream().filter(m->m.mediaType()==type).map(MediaVO::url).filter(Objects::nonNull).findFirst().orElse(null);}
@@ -60,11 +64,18 @@ public class GameQueryServiceImpl implements GameQueryService {
         var p=query.page(new Page<Game>(q.page(),q.pageSize()),GameStatus.ON_SALE.code(),ApiParamSupport.escapeLike(q.keyword()),q.categoryIds(),q.tagIds(),q.minPrice(),q.maxPrice(),q.discountOnly(),q.freeOnly(),q.sortBy(),n);
         return new PageResult<>(p.getRecords().stream().map(g->card(project(g,n))).toList(),p.getTotal(),q.page(),q.pageSize(),p.getPages());
     }
-    @Override @Transactional public GameDetailVO detail(long id,Long viewerId){
-        Game g=require(id);if(g.getStatus()!=GameStatus.ON_SALE.code())throw error(ErrorCode.GAME_NOT_FOUND);
-        String key=RedisKey.gameDetailCache(id);GameDetailVO result=cache.get(key,GameDetailVO.class);
-        if(result==null){LocalDateTime n=now();result=detailView(project(g,n));cache.put(key,result,n,price.nextBoundary(id,n),Duration.ofMinutes(5));}
-        logs.recordView(viewerId,id);return result;
+    @Override public GameDetailVO detail(long id,Long viewerId){
+        try {
+            return tx.execute(status -> {
+                Game g=require(id);if(g.getStatus()!=GameStatus.ON_SALE.code())throw error(ErrorCode.GAME_NOT_FOUND);
+                String key=RedisKey.gameDetailCache(id);GameDetailVO result=cache.get(key,GameDetailVO.class);
+                if(result==null){LocalDateTime n=now();result=detailView(project(g,n));cache.put(key,result,n,price.nextBoundary(id,n),Duration.ofMinutes(5));}
+                logs.recordView(viewerId,id);return result;
+            });
+        } catch(DataAccessException | TransactionException e) {
+            org.slf4j.LoggerFactory.getLogger(GameQueryServiceImpl.class).warn("Catalog VIEW transaction failed gameId={} type={}",id,e.getClass().getSimpleName());
+            throw error(ErrorCode.SERVICE_UNAVAILABLE);
+        }
     }
     @Override @Transactional(readOnly=true) public PageResult<AdminGameCardVO> adminList(AdminGameQueryDTO q){
         taxonomy.validateTerms(q.categoryIds(),q.tagIds(),false);LocalDateTime n=now();

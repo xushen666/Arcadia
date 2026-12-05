@@ -1,15 +1,24 @@
 package com.arcadia.catalog;
 
+import com.aliyun.oss.OSS;
+import com.arcadia.catalog.cache.CatalogCache;
 import com.arcadia.catalog.dto.CreatePromotionDTO;
 import com.arcadia.catalog.entity.Game;
 import com.arcadia.catalog.mapper.GameMapper;
+import com.arcadia.catalog.mapper.GameMediaMapper;
+import com.arcadia.catalog.service.GameMediaService;
 import com.arcadia.catalog.service.GamePriceService;
 import com.arcadia.catalog.service.PromotionService;
 import com.arcadia.catalog.service.impl.CatalogRules;
+import com.arcadia.catalog.service.impl.GameMediaServiceImpl;
 import com.arcadia.common.exception.BusinessException;
 import com.arcadia.common.exception.ErrorCode;
+import com.arcadia.config.OssConfig.OssProperties;
 import com.arcadia.infrastructure.redis.RedisKey;
 import com.arcadia.infrastructure.storage.FileStorageService;
+import com.arcadia.infrastructure.storage.ImageValidator;
+import com.arcadia.infrastructure.storage.ObjectCleanup;
+import com.arcadia.infrastructure.storage.impl.FileStorageServiceImpl;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
@@ -18,23 +27,35 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.imageio.ImageIO;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.DefaultTransactionStatus;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
+import static com.arcadia.catalog.enums.MediaType.COVER;
+import static com.arcadia.catalog.enums.MediaType.SCREENSHOT;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -48,6 +69,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @WithMockUser(roles="ADMIN")
+@ExtendWith(OutputCaptureExtension.class)
 class CatalogIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired JsonMapper mapper;
@@ -55,8 +77,14 @@ class CatalogIntegrationTest {
     @Autowired Environment environment;
     @Autowired StringRedisTemplate redis;
     @Autowired GameMapper games;
+    @Autowired GameMediaMapper mediaMapper;
+    @Autowired GameMediaService gameMedia;
     @Autowired GamePriceService price;
     @Autowired PromotionService promotions;
+    @Autowired ImageValidator images;
+    @Autowired ObjectCleanup objectCleanup;
+    @Autowired CatalogCache cache;
+    @Autowired DataSource dataSource;
     @MockitoBean FileStorageService storage;
     private final List<Long> gameIds=new ArrayList<>(), termIds=new ArrayList<>();
     private boolean isolated;
@@ -102,9 +130,12 @@ class CatalogIntegrationTest {
     private byte[] png()throws Exception{
         ByteArrayOutputStream out=new ByteArrayOutputStream();ImageIO.write(new BufferedImage(32,32,BufferedImage.TYPE_INT_RGB),"png",out);return out.toByteArray();
     }
+    private MockMultipartFile mediaFile() throws Exception {
+        return new MockMultipartFile("file", "test.png", "image/png", png());
+    }
     private String media(String gameId,String type,int position)throws Exception{
         return id(mvc.perform(multipart("/api/v1/admin/games/"+gameId+"/media")
-            .file(new MockMultipartFile("file","test.png","image/png",png()))
+            .file(mediaFile())
             .param("mediaType",type).param("sortOrder",String.valueOf(position)))
             .andExpect(status().isCreated()).andReturn());
     }
@@ -128,6 +159,94 @@ class CatalogIntegrationTest {
         assertThrows(DuplicateKeyException.class, () -> jdbc.update(
             "INSERT INTO game_media (game_id,media_type,object_key,sort_order,created_at) SELECT game_id,media_type,?,sort_order,created_at FROM game_media WHERE id=?",
             prefix + "/other-cover.png", Long.parseLong(cover)));
+    }
+
+    // AI 辅助生成（S4.7）：DB-22 / T16 / A06 使用真实 MySQL 和故障注入覆盖 OSS 补偿。
+    @Test
+    void uploadedMediaWithRejectedSqlWriteIsCompensated() throws Exception {
+        String game = game();
+        long gameId = Long.parseLong(game);
+        String mediaId = media(game, "COVER", 0);
+        String originalKey = jdbc.queryForObject("SELECT object_key FROM game_media WHERE id=?", String.class, Long.parseLong(mediaId));
+        String objectKey = "test-only/games/" + gameId + "/" + "x".repeat(500) + ".png";
+        when(storage.generateGameMediaKey(gameId, "screenshot", "png")).thenReturn(objectKey);
+
+        assertThrows(DataIntegrityViolationException.class, () ->
+            gameMedia.create(gameId, SCREENSHOT, 0, mediaFile()));
+
+        verify(storage).upload(eq(objectKey), any(byte[].class), eq("image/png"));
+        verify(storage, never()).resolveUrl(objectKey);
+        verify(storage).delete(objectKey);
+        verify(storage, never()).delete(originalKey);
+        assertEquals(List.of(originalKey),
+            jdbc.queryForList("SELECT object_key FROM game_media WHERE game_id=?", String.class, gameId));
+    }
+
+    @Test
+    void failedReplacementRestoresOriginalAndRecordsSanitizedCleanupFailure(CapturedOutput logs) throws Exception {
+        String gameId = game();
+        long mediaId = Long.parseLong(media(gameId, "COVER", 0));
+        String referenceSql = "SELECT object_key FROM game_media WHERE id=?";
+        String originalKey = jdbc.queryForObject(referenceSql, String.class, mediaId);
+        String replacementKey = "test-only/games/" + gameId + "/replacement.png";
+        when(storage.generateGameMediaKey(Long.parseLong(gameId), "cover", "png")).thenReturn(replacementKey);
+        when(storage.resolveUrl(replacementKey)).thenAnswer(call -> {
+            assertEquals(replacementKey, jdbc.queryForObject(referenceSql, String.class, mediaId));
+            return null;
+        });
+
+        String providerDiagnostic = "raw OSS diagnostic for this test";
+        OSS client = mock(OSS.class);
+        doThrow(new IllegalStateException(providerDiagnostic)).when(client).deleteObject("test-bucket", replacementKey);
+        FileStorageServiceImpl failingStorage = new FileStorageServiceImpl(
+            new OssProperties("https://test-oss.arcadia.invalid", "test-bucket", "placeholder", "placeholder", null, null));
+        ReflectionTestUtils.setField(failingStorage, "ossClient", client);
+        when(storage.delete(replacementKey)).thenAnswer(call -> failingStorage.delete(replacementKey));
+
+        mvc.perform(multipart("/api/v1/admin/games/" + gameId + "/media/" + mediaId)
+            .file(mediaFile()).with(request -> { request.setMethod("PUT"); return request; }))
+            .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("STORAGE_UNAVAILABLE"));
+
+        assertEquals(originalKey, jdbc.queryForObject(referenceSql, String.class, mediaId));
+        verify(storage).upload(eq(replacementKey), any(byte[].class), eq("image/png"));
+        verify(storage, never()).delete(originalKey);
+        verify(client).deleteObject("test-bucket", replacementKey);
+        assertTrue(logs.getAll().contains("OSS delete failed key=" + replacementKey + " errorType=IllegalStateException"));
+        assertTrue(logs.getAll().contains("[OSS-DEFERRED-CLEANUP] key=" + replacementKey + " reason=TX_ROLLBACK_MEDIA_REPLACE"));
+        assertFalse(logs.getAll().contains(providerDiagnostic));
+    }
+
+    @Test
+    void uncertainCommitKeepsObjectWithCommittedReference(CapturedOutput logs) throws Exception {
+        long gameId = Long.parseLong(game());
+        String objectKey = "test-only/games/" + gameId + "/committed.png";
+        when(storage.generateGameMediaKey(gameId, "cover", "png")).thenReturn(objectKey);
+
+        AtomicBoolean rollbackAttempted = new AtomicBoolean();
+        JdbcTransactionManager loseCommitResult = new JdbcTransactionManager(dataSource) {
+            @Override
+            protected void doCommit(DefaultTransactionStatus status) {
+                super.doCommit(status);
+                throw new DataAccessResourceFailureException("simulated loss of commit result");
+            }
+
+            @Override
+            protected void doRollback(DefaultTransactionStatus status) {
+                super.doRollback(status);
+                rollbackAttempted.set(true);
+            }
+        };
+        GameMediaService mediaWithLostCommitResult = new GameMediaServiceImpl(
+            games, mediaMapper, price, images, storage, objectCleanup, cache, new TransactionTemplate(loseCommitResult));
+
+        assertThrows(DataAccessResourceFailureException.class, () ->
+            mediaWithLostCommitResult.create(gameId, COVER, 0, mediaFile()));
+
+        assertTrue(rollbackAttempted.get());
+        assertEquals(objectKey, jdbc.queryForObject("SELECT object_key FROM game_media WHERE game_id=?", String.class, gameId));
+        verify(storage).upload(eq(objectKey), any(byte[].class), eq("image/png"));
+        verify(storage, never()).delete(objectKey);
+        assertTrue(logs.getAll().contains("[OSS-COMPENSATE-ABORT] key=" + objectKey + " context=MEDIA_CREATE committedReferences=1"));
     }
 
     @Test void catalogueLifecycleFiltersMediaAndViewLogs()throws Exception{

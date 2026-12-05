@@ -3,7 +3,9 @@ import com.arcadia.trade.service.*;
 import com.arcadia.trade.dto.*;
 import com.arcadia.trade.enums.*;
 import com.arcadia.trade.vo.*;
+import com.arcadia.catalog.dto.UpdateGameStatusDTO;
 import com.arcadia.catalog.enums.GameStatus;
+import com.arcadia.catalog.service.GameService;
 import com.arcadia.library.service.*;
 import com.arcadia.common.exception.*;
 import com.arcadia.infrastructure.redis.RedisKey;
@@ -19,8 +21,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,6 +46,8 @@ class TradeIntegrationTest {
     @Autowired CartService cart;
     @Autowired WishlistService wishlist;
     @Autowired LibraryService library;
+    @Autowired GameService games;
+    @Autowired TransactionTemplate transactions;
     @MockitoSpyBean EmailTaskService emailTasks;
     private Long uid,gid,secondGameId;
     private String prefix;
@@ -244,6 +251,238 @@ class TradeIntegrationTest {
         assertPaidEffects(0L);
         assertEquals(2L, count("SELECT COUNT(*) FROM cart_items WHERE user_id=?"));
         assertEquals(2L, count("SELECT COUNT(*) FROM wishlist_items WHERE user_id=?"));
+    }
+
+    // AI 辅助生成（S4.7.1）：DB-12、DB-13 和 T23 的真实 MySQL 锁竞争回归。
+    @Test
+    void paymentHoldingTheGameLockCompletesBeforeOffSale() throws Exception {
+        String no = orderWithCartAndWishlist();
+        var paymentStaged = new CountDownLatch(1);
+        var releasePayment = new CountDownLatch(1);
+        pausePaymentAfterSideEffects(paymentStaged, releasePayment);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var paid = pool.submit(() -> payments.pay(uid, no));
+            try {
+                awaitSignal(paymentStaged, "payment staged");
+                var connection = new CompletableFuture<Long>();
+                var offSale = pool.submit(() -> inTransaction(connection,
+                    () -> games.status(gid, new UpdateGameStatusDTO(GameStatus.OFF_SALE))));
+                awaitLockQuery(connection, "games");
+                releasePayment.countDown();
+
+                var payment = paid.get(10, TimeUnit.SECONDS);
+                assertEquals(GameStatus.OFF_SALE, offSale.get(10, TimeUnit.SECONDS).status());
+                assertEquals(GameStatus.OFF_SALE, library.detail(uid, gid).game().status());
+                assertCompleted(no, payment);
+            } finally {
+                releasePayment.countDown();
+            }
+        }
+    }
+
+    @Test
+    void paymentHoldsGameLockBeforeAdminCanArchive() throws Exception {
+        String no = orderWithCartAndWishlist();
+        var paymentStaged = new CountDownLatch(1);
+        var releasePayment = new CountDownLatch(1);
+        pausePaymentAfterSideEffects(paymentStaged, releasePayment);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var paid = pool.submit(() -> payments.pay(uid, no));
+            try {
+                awaitSignal(paymentStaged, "payment staged");
+                var connection = new CompletableFuture<Long>();
+                var directArchive = pool.submit(() -> rejectionOf(() ->
+                    inTransaction(connection, () -> { games.archive(gid); return null; })));
+                awaitLockQuery(connection, "games");
+                releasePayment.countDown();
+                var payment = paid.get(10, TimeUnit.SECONDS);
+                assertEquals(Optional.of(ErrorCode.GAME_STATE_CONFLICT), directArchive.get(10, TimeUnit.SECONDS));
+                assertEquals(GameStatus.ON_SALE, library.detail(uid, gid).game().status());
+
+                games.status(gid, new UpdateGameStatusDTO(GameStatus.OFF_SALE));
+                assertEquals(GameStatus.OFF_SALE, library.detail(uid, gid).game().status());
+                games.archive(gid);
+                assertEquals(GameStatus.ARCHIVED, library.detail(uid, gid).game().status());
+                assertCompleted(no, payment);
+            } finally {
+                releasePayment.countDown();
+            }
+        }
+    }
+
+    @Test
+    void offSaleHoldingTheGameLockPreventsPayment() throws Exception {
+        assertCatalogChangePreventsPayment(GameStatus.OFF_SALE);
+    }
+
+    @Test
+    void archiveHoldingTheGameLockPreventsPayment() throws Exception {
+        assertCatalogChangePreventsPayment(GameStatus.ARCHIVED);
+    }
+
+    private void assertCatalogChangePreventsPayment(GameStatus target) throws Exception {
+        String no = orderWithCartAndWishlist();
+        var gameChanged = new CountDownLatch(1);
+        var releaseGame = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var change = pool.submit(() -> transactions.executeWithoutResult(status -> {
+                games.status(gid, new UpdateGameStatusDTO(GameStatus.OFF_SALE));
+                if (target == GameStatus.ARCHIVED) games.archive(gid);
+                gameChanged.countDown();
+                awaitSignal(releaseGame, "release catalog update");
+            }));
+            try {
+                awaitSignal(gameChanged, "catalog update staged");
+                var connection = new CompletableFuture<Long>();
+                var paid = pool.submit(() -> rejectionOf(() ->
+                    inTransaction(connection, () -> payments.pay(uid, no))));
+                awaitLockQuery(connection, "games");
+                releaseGame.countDown();
+                change.get(10, TimeUnit.SECONDS);
+                assertEquals(Optional.of(ErrorCode.GAME_UNAVAILABLE), paid.get(10, TimeUnit.SECONDS));
+                assertEquals(target, gamesStatusFromCart());
+                assertUnpaid(no, OrderStatus.PENDING);
+            } finally {
+                releaseGame.countDown();
+            }
+        }
+    }
+
+    @Test
+    void expirationWaitingOnPaymentDoesNotOverwriteCompletion() throws Exception {
+        String no = orderWithCartAndWishlist();
+        var paymentStaged = new CountDownLatch(1);
+        var releasePayment = new CountDownLatch(1);
+        pausePaymentAfterSideEffects(paymentStaged, releasePayment);
+        db.update("UPDATE orders SET expires_at=UTC_TIMESTAMP(6)+INTERVAL 5 SECOND WHERE order_no=?", no);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var paid = pool.submit(() -> payments.pay(uid, no));
+            try {
+                awaitSignal(paymentStaged, "payment staged before expiration");
+                awaitCondition(() -> Boolean.TRUE.equals(db.queryForObject(
+                    "SELECT expires_at<=UTC_TIMESTAMP(6) FROM orders WHERE order_no=?", Boolean.class, no)),
+                    "database deadline");
+                var connection = new CompletableFuture<Long>();
+                var expiry = pool.submit(() ->
+                    inTransaction(connection, () -> { orders.expireBatch(); return null; }));
+                awaitLockQuery(connection, "orders");
+                releasePayment.countDown();
+                var payment = paid.get(10, TimeUnit.SECONDS);
+                expiry.get(10, TimeUnit.SECONDS);
+                assertCompleted(no, payment);
+            } finally {
+                releasePayment.countDown();
+            }
+        }
+    }
+
+    @Test
+    void expirationHoldingTheOrderLockPreventsPayment() throws Exception {
+        String no = orderWithCartAndWishlist();
+        db.update("UPDATE orders SET created_at=UTC_TIMESTAMP(6)-INTERVAL 2 HOUR, expires_at=UTC_TIMESTAMP(6)-INTERVAL 1 HOUR WHERE order_no=?", no);
+        var expirationStaged = new CountDownLatch(1);
+        var releaseExpiration = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var expiry = pool.submit(() -> transactions.executeWithoutResult(status -> {
+                orders.expireBatch();
+                assertEquals(OrderStatus.CANCELLED, query.detail(uid, no).status());
+                expirationStaged.countDown();
+                awaitSignal(releaseExpiration, "release expiration");
+            }));
+            try {
+                awaitSignal(expirationStaged, "expiration staged");
+                var connection = new CompletableFuture<Long>();
+                var paid = pool.submit(() -> rejectionOf(() ->
+                    inTransaction(connection, () -> payments.pay(uid, no))));
+                awaitLockQuery(connection, "orders");
+                releaseExpiration.countDown();
+                expiry.get(10, TimeUnit.SECONDS);
+                assertEquals(Optional.of(ErrorCode.ORDER_STATE_CONFLICT), paid.get(10, TimeUnit.SECONDS));
+                assertUnpaid(no, OrderStatus.CANCELLED);
+            } finally {
+                releaseExpiration.countDown();
+            }
+        }
+    }
+
+    private String orderWithCartAndWishlist() {
+        cart.add(uid, gid);
+        wishlist.add(uid, gid);
+        return orders.create(uid, key(), body("100.00")).order().orderNo();
+    }
+
+    private GameStatus gamesStatusFromCart() {
+        return cart.list(uid).items().getFirst().game().status();
+    }
+
+    private void assertCompleted(String no, PaymentResultVO payment) {
+        var detail = query.detail(uid, no);
+        assertEquals(OrderStatus.COMPLETED, detail.status());
+        assertNotNull(detail.completedAt());
+        assertNull(detail.cancelledAt());
+        assertEquals(payment.paymentNo(), detail.payment().paymentNo());
+        assertEquals("100.00", detail.payment().amount());
+        assertEquals(List.of(gid.toString()), payment.grantedGameIds());
+        assertTrue(library.owned(uid, gid));
+        assertPaidEffects(1L);
+        assertEquals(0L, count("SELECT COUNT(*) FROM cart_items WHERE user_id=?"));
+        assertEquals(0L, count("SELECT COUNT(*) FROM wishlist_items WHERE user_id=?"));
+    }
+
+    private void assertUnpaid(String no, OrderStatus expected) {
+        var detail = query.detail(uid, no);
+        assertEquals(expected, detail.status());
+        assertNull(detail.completedAt());
+        if (expected == OrderStatus.CANCELLED) assertNotNull(detail.cancelledAt());
+        else assertNull(detail.cancelledAt());
+        assertFalse(detail.payable());
+        assertNull(detail.payment());
+        assertFalse(library.owned(uid, gid));
+        assertPaidEffects(0L);
+        assertEquals(1L, count("SELECT COUNT(*) FROM cart_items WHERE user_id=?"));
+        assertEquals(1L, count("SELECT COUNT(*) FROM wishlist_items WHERE user_id=?"));
+    }
+
+    private void pausePaymentAfterSideEffects(CountDownLatch staged, CountDownLatch release) {
+        EmailTaskService target = AopTestUtils.getUltimateTargetObject(emailTasks);
+        doAnswer(call -> {
+            call.callRealMethod();
+            staged.countDown();
+            awaitSignal(release, "release payment");
+            return null;
+        }).when(target).enqueue(anyLong(), anyString(), any(EmailContentVO.class));
+    }
+
+    private <T> T inTransaction(CompletableFuture<Long> connection, Supplier<T> action) {
+        return transactions.execute(status -> {
+            connection.complete(db.queryForObject("SELECT CONNECTION_ID()", Long.class));
+            return action.get();
+        });
+    }
+
+    private void awaitLockQuery(CompletableFuture<Long> connection, String table) throws Exception {
+        long id = connection.get(10, TimeUnit.SECONDS);
+        // MySQL 允许普通账户查看自己的连接，无需 PROCESS 或 performance_schema 额外权限。
+        awaitCondition(() -> db.queryForObject(
+            "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE ID=? AND INFO LIKE ?",
+            Long.class, id, "%FROM " + table + "%FOR UPDATE%") == 1L, "locking read on " + table);
+    }
+
+    private static void awaitCondition(BooleanSupplier condition, String operation) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (!condition.getAsBoolean()) {
+            assertTrue(System.nanoTime() < deadline, "timed out: " + operation);
+            Thread.sleep(20);
+        }
+    }
+
+    private static void awaitSignal(CountDownLatch latch, String operation) {
+        try {
+            assertTrue(latch.await(30, TimeUnit.SECONDS), "timed out: " + operation);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(operation, e);
+        }
     }
 
     private long count(String sql) {

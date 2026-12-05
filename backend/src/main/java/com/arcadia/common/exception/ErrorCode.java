@@ -12,6 +12,8 @@ public enum ErrorCode {
     IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT,"同一幂等键的内容不同"),
     PRICE_CHANGED(HttpStatus.CONFLICT,"商品价格已变化，请重新确认"),
     PAYMENT_FAILED(HttpStatus.UNPROCESSABLE_ENTITY,"模拟支付失败"),
+    EMAIL_TASK_NOT_FOUND(HttpStatus.NOT_FOUND,"邮件任务不存在"),
+    EMAIL_TASK_STATE_CONFLICT(HttpStatus.CONFLICT,"邮件任务不是失败状态"),
     INVALID_TERM(HttpStatus.BAD_REQUEST, "分类项无效"),
     GAME_NOT_FOUND(HttpStatus.NOT_FOUND, "游戏不存在"),
     TERM_NOT_FOUND(HttpStatus.NOT_FOUND, "分类项不存在"),

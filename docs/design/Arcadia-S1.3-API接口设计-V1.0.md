@@ -5,7 +5,7 @@
 | 项目 | Arcadia 数字游戏商城 |
 | 阶段 | S1.3 RESTful API 接口设计 |
 | 版本 | V1.0（审查修订后的正式设计） |
-| 上游基线 | S1.1 总体架构设计 V1.2；S1.2 数据库设计 V1.3 |
+| 上游基线 | S1.1 总体架构设计 V1.3（仅技术选型更新）；S1.2 数据库设计 V1.3 |
 | 范围 | V1.0 + 愿望单 + 折扣活动 |
 | 状态 | 已确认 21 项审查修订；待实现、联调与测试 |
 
@@ -1729,7 +1729,7 @@ flowchart TD
 
 ## 十三、接口测试与验收
 
-建议 S3 引入兼容 Spring Boot 3 的 Springdoc / OpenAPI 3 描述及 Swagger UI，使用 Apifox 进行调试，JUnit / Spring Boot Test 进行自动化验证。具体依赖版本在工程初始化时核对，生产 Swagger UI 默认关闭或限制访问。本文为设计契约，不代表 API 已实现。
+S3 采用兼容 Spring Boot 4.2 的 Springdoc 3.x / OpenAPI 3 描述及 Swagger UI，使用 Apifox 进行调试，JUnit / Spring Boot Test 进行自动化验证。具体依赖版本在工程初始化时核对，生产 Swagger UI 默认关闭或限制访问。本文为设计契约，不代表 API 已实现。
 
 | 编号 | 测试场景 | 预期结果 |
 | --- | --- | --- |
@@ -1804,6 +1804,6 @@ flowchart TD
 
 ### 参考基线
 
-- `Arcadia-S1.1-总体架构设计-V1.2.md`：模块依赖、单 JWT、核心交易、Redis、OSS、部署。
+- `Arcadia-S1.1-总体架构设计-V1.3.md`：模块依赖、单 JWT、核心交易、Redis、OSS、部署。
 - `Arcadia-S1.2-数据库设计-V1.3.md`：14 张业务表、实体约束、价格与事务、邮件任务、缓存及 OSS 设计。
 - 本项目 S1.3 接口草案及用户确认的 21 项审查修订。

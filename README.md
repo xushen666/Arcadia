@@ -13,30 +13,36 @@ Arcadia 是《网络应用架构设计与开发》课程的数字游戏商城项
 | 范围 | 技术 |
 | --- | --- |
 | 架构 | B/S、前后端分离、模块化单体、REST API |
-| 后端 | Java 17、Spring Boot 3、Spring MVC、Spring Security、MyBatis-Plus、Maven、单 JWT |
-| 数据与外部服务 | MySQL 8/InnoDB、Redis、OSS、Spring Mail/SMTP |
-| 前端 | Vue 3、TypeScript、Vite、Vue Router、Pinia、Axios、Tailwind CSS、CSS Variables、Element Plus、ECharts |
+| 后端 | Java 25 LTS、Spring Boot 4.2.0、Spring MVC、Spring Security、MyBatis-Plus、Maven、单 JWT |
+| 数据与外部服务 | MySQL 8.4 LTS/InnoDB、Redis 8.2 Extended、OSS、Spring Mail/SMTP |
+| 前端 | Vue 3.5、TypeScript 6、Vite 8、Vue Router 5、Pinia 4、Axios、Tailwind CSS、CSS Variables、Element Plus、ECharts |
 | 部署 | Linux、Docker Compose、Nginx、同源 HTTPS |
 
 ## 当前进度
 
-S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化待开展。
+S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化已通过本地验收，后端测试与构建、前端锁文件与构建、隔离 MySQL/Redis 和浏览器联调均已验证。成果在 `s3-initialization` 分支及 PR #3，S4 业务开发待启动。
 
 [交互原型的运行方式和功能清单](docs/prototypes/s2.3/README.md) · [浏览器截图](docs/prototypes/s2.3/SCREENSHOTS.md) · [交互验证记录](docs/prototypes/s2.3/browser-checks.txt)
 
+## 开发运行
+
+本地 Vue 使用 5173，Spring Boot 使用 8080，Arcadia 的 MySQL 和 Redis 分别映射到 3307 和 6380。前端按锁文件运行 `npm ci`，Swagger 仅在后端 dev profile 下开放。[运行步骤与实际验收记录](docs/design/Arcadia-S3-工程初始化-V1.1.md)
+
 ## 正式设计文档
 
-- [S1.1 总体架构设计 V1.2](docs/design/Arcadia-S1.1-总体架构设计-V1.2.md)
+- [S1.1 总体架构设计 V1.3](docs/design/Arcadia-S1.1-总体架构设计-V1.3.md)
 - [S1.2 数据库设计 V1.3](docs/design/Arcadia-S1.2-数据库设计-V1.3.md)
 - [S1.3 API 接口设计 V1.0](docs/design/Arcadia-S1.3-API接口设计-V1.0.md)
-- [S1.4 工程结构设计 V1.0](docs/design/Arcadia-S1.4-工程结构设计-V1.0.md)
-- [S1.5 系统设计综合审查 V1.1（最终冻结版，含 A01 邮件重试修订）](docs/design/Arcadia-S1.5-系统设计综合审查-V1.1.md)
+- [S1.4 工程结构设计 V1.1](docs/design/Arcadia-S1.4-工程结构设计-V1.1.md)
+- [S1.5 系统设计综合审查 V1.2（最终冻结版，含 A01 邮件重试修订）](docs/design/Arcadia-S1.5-系统设计综合审查-V1.2.md)
 - [S2.1 产品定位与视觉风格设计 V1.0](docs/design/Arcadia-S2.1-产品定位与视觉风格设计-V1.0.md)
 - [S2.2 信息架构与页面规划 V1.0](docs/design/Arcadia-S2.2-信息架构与页面规划-V1.0.md)
 - [S2.3 视觉设计规范 V1.0](docs/design/Arcadia-S2.3-视觉设计规范-V1.0.md)
 - [S2.4 页面原型与交互设计 V1.0](docs/design/Arcadia-S2.4-页面原型与交互设计-V1.0.md)
 
 - [S2.5 UI/UX 综合审查 V1.0](docs/design/Arcadia-S2.5-UIUX综合审查-V1.0.md)
+
+- [S3 工程初始化 V1.1](docs/design/Arcadia-S3-工程初始化-V1.1.md)
 
 开发约定见 [AGENTS.md](AGENTS.md)，协作过程见 [AI 使用记录](docs/ai-usage.md)。
 

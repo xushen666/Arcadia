@@ -1,0 +1,41 @@
+# AI 辅助生成（S3）：本地基础设施；前后端在宿主机运行。
+# 生产四服务 Compose、Nginx/TLS、备份与隔离部署在正式部署阶段完成。
+services:
+  mysql:
+    image: mysql:8.4.13.1
+    environment:
+      MYSQL_DATABASE: arcadia
+      MYSQL_USER: arcadia
+      MYSQL_PASSWORD: ${ARCADIA_DB_PASSWORD:?Set ARCADIA_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${ARCADIA_MYSQL_ROOT_PASSWORD:?Set ARCADIA_MYSQL_ROOT_PASSWORD in .env}
+      TZ: UTC
+    command: ["--default-time-zone=+00:00", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" -D arcadia -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:8.2.12
+    environment:
+      REDISCLI_AUTH: ${ARCADIA_REDIS_PASSWORD:?Set ARCADIA_REDIS_PASSWORD in .env}
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${ARCADIA_REDIS_PASSWORD:?Set ARCADIA_REDIS_PASSWORD in .env}"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis-data:/data
+      - ./deploy/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(redis-cli ping)\" = PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  mysql-data:
+  redis-data:

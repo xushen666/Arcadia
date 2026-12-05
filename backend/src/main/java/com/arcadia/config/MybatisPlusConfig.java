@@ -13,6 +13,8 @@ import org.springframework.context.annotation.Configuration;
 @MapperScan(
     basePackages = {
         "com.arcadia.user.mapper",
+        "com.arcadia.catalog.mapper",
+        "com.arcadia.operation.mapper",
         "com.arcadia.infrastructure.storage"
     },
     annotationClass = Mapper.class

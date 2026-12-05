@@ -5,6 +5,8 @@ import PendingStageView from '../views/common/PendingStageView.vue'
 import ForbiddenView from '../views/error/ForbiddenView.vue'
 import NotFoundView from '../views/error/NotFoundView.vue'
 import HomeView from '../views/store/HomeView.vue'
+import BrowseView from '../views/store/BrowseView.vue'
+import GameDetailView from '../views/store/GameDetailView.vue'
 import ProfileView from '../views/store/ProfileView.vue'
 
 export const storeRoutes: RouteRecordRaw = {
@@ -14,13 +16,13 @@ export const storeRoutes: RouteRecordRaw = {
     { path: '', component: HomeView, meta: { access: 'PUBLIC', title: '发现' } },
     {
       path: 'browse',
-      component: PendingStageView,
-      meta: { access: 'PUBLIC', title: '浏览游戏', stage: 'S4.2 · 游戏目录' },
+      component: BrowseView,
+      meta: { access: 'PUBLIC', title: '浏览游戏' },
     },
     {
       path: 'games/:gameId',
-      component: PendingStageView,
-      meta: { access: 'PUBLIC', title: '游戏详情', stage: 'S4.2 · 游戏目录' },
+      component: GameDetailView,
+      meta: { access: 'PUBLIC', title: '游戏详情' },
     },
     {
       path: 'cart',

@@ -1,0 +1,5 @@
+package com.arcadia.operation.service;
+// AI 辅助生成（S4.2）。
+public interface ActivityLogService {
+    void recordView(Long userId,long gameId);
+}

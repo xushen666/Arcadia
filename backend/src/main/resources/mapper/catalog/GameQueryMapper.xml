@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AI 辅助生成（S4.2）：价格计算与 GamePriceService 保持相同半开区间。 -->
+<mapper namespace="com.arcadia.catalog.mapper.GameQueryMapper">
+  <sql id="price">COALESCE((SELECT p.sale_price FROM promotions p WHERE p.game_id=g.id AND p.enabled=1 AND p.start_at &lt;= #{now} AND p.end_at &gt; #{now} AND g.status=1 ORDER BY p.id LIMIT 1),g.original_price)</sql>
+  <sql id="sales">(SELECT COUNT(*) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.game_id=g.id AND o.status=1)</sql>
+  <select id="page" resultType="com.arcadia.catalog.entity.Game">
+    SELECT g.* FROM games g
+    <where>
+      <if test="status != null">AND g.status=#{status}</if>
+      <if test="keyword != null">AND g.name LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\'</if>
+      <if test="categories != null and !categories.isEmpty()">
+        AND EXISTS (SELECT 1 FROM game_terms gt WHERE gt.game_id=g.id AND gt.term_id IN
+        <foreach collection="categories" item="id" open="(" separator="," close=")">#{id}</foreach>)
+      </if>
+      <if test="tags != null and !tags.isEmpty()">
+        <bind name="tagCount" value="tags.size()"/>
+        AND (SELECT COUNT(*) FROM game_terms gt WHERE gt.game_id=g.id AND gt.term_id IN
+        <foreach collection="tags" item="id" open="(" separator="," close=")">#{id}</foreach>)=#{tagCount}
+      </if>
+      <if test="min != null">AND <include refid="price"/> &gt;= #{min}</if>
+      <if test="max != null">AND <include refid="price"/> &lt;= #{max}</if>
+      <if test="discount">AND <include refid="price"/> &lt; g.original_price</if>
+      <if test="free">AND <include refid="price"/>=0</if>
+    </where>
+    <choose>
+      <when test="sort == 'PRICE'">ORDER BY <include refid="price"/> ASC,g.id ASC</when>
+      <when test="sort == 'ORIGINAL_PRICE'">ORDER BY g.original_price ASC,g.id ASC</when>
+      <when test="sort == 'SALES'">ORDER BY <include refid="sales"/> DESC,g.id ASC</when>
+      <when test="sort == 'NAME'">ORDER BY g.name ASC,g.id ASC</when>
+      <when test="sort == 'CREATED_AT'">ORDER BY g.created_at DESC,g.id DESC</when>
+      <when test="sort == 'UPDATED_AT'">ORDER BY g.updated_at DESC,g.id DESC</when>
+      <otherwise>ORDER BY (g.release_date IS NULL),g.release_date DESC,g.id DESC</otherwise>
+    </choose>
+  </select>
+  <select id="home" resultType="com.arcadia.catalog.entity.Game">
+    SELECT g.* FROM games g WHERE g.status=1
+    <choose>
+      <when test="section == 'featured'">AND g.featured_sort IS NOT NULL ORDER BY g.featured_sort,g.id LIMIT 5</when>
+      <when test="section == 'popular'">ORDER BY <include refid="sales"/> DESC,g.id LIMIT 10</when>
+      <when test="section == 'discounted'">AND g.original_price &gt; 0 AND <include refid="price"/> &lt; g.original_price
+        ORDER BY (g.original_price - <include refid="price"/>)/g.original_price DESC,g.id LIMIT 10</when>
+      <otherwise>ORDER BY (g.release_date IS NULL),g.release_date DESC,g.id DESC LIMIT 10</otherwise>
+    </choose>
+  </select>
+</mapper>

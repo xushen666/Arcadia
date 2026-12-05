@@ -1,59 +1,56 @@
-<!-- AI 辅助生成（S3）：开发模式显示真实连接探针，不使用虚假成功数据。 -->
+<!-- AI 辅助生成（S4.2）：首页只使用 API-12 的 GameCard，不预取详情。 -->
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { ElAlert, ElButton, ElTag } from 'element-plus'
-import { describeRequestError, request } from '../../api/request'
-import type { Result } from '../../types/common'
-
-interface Health { mysql: 'UP'; redis: 'UP' }
-const dev = import.meta.env.DEV
-const loading = ref(false)
-const health = ref<Health | null>(null)
-const error = ref('')
-const requestId = ref('')
-
-async function check() {
-  loading.value = true
-  health.value = null
-  error.value = ''
-  requestId.value = ''
-  try {
-    const { data } = await request.get<Result<Health>>('/_dev/health')
-    if (data.code !== 'SUCCESS' || !data.data) throw new Error('Unexpected response')
-    health.value = data.data
-    requestId.value = data.requestId
-  } catch (cause) {
-    error.value = describeRequestError(cause)
-  } finally {
-    loading.value = false
-  }
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { fetchHome } from '../../api/catalog'
+import { describeRequestError } from '../../api/request'
+import type { HomeResult } from '../../types/catalog'
+import GameCard from '../../components/store/GameCard.vue'
+import CatalogArt from '../../components/store/CatalogArt.vue'
+import PriceDisplay from '../../components/store/PriceDisplay.vue'
+const home = ref<HomeResult | null>(null)
+const selected = ref(0)
+const featured = computed(() => home.value?.featured[selected.value])
+const sections = computed(() => home.value ? [
+  { title: '热门游戏', items: home.value.popular, query: { sortBy: 'SALES' } },
+  { title: '特惠游戏', items: home.value.discounted, query: { discountOnly: 'true' } },
+  { title: '新品游戏', items: home.value.newReleases, query: { sortBy: 'RELEASE_DATE' } },
+] : [])
+const loading = ref(false), error = ref('')
+async function load() {
+  loading.value = true; error.value = ''
+  try { home.value = await fetchHome(); selected.value = 0 }
+  catch (e) { error.value = describeRequestError(e) }
+  finally { loading.value = false }
 }
-onMounted(() => { if (dev) void check() })
+onMounted(load)
 </script>
 <template>
-  <section class="intro">
-    <p class="eyebrow">ARCADIA</p>
-    <h1>Discover Worlds Beyond.</h1>
-    <p>探索不止一个世界。</p>
-  </section>
-  <section v-if="dev" class="health-panel" aria-labelledby="health-title">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h2 id="health-title">S3 · 开发环境连通检查</h2>
-        <p class="muted">通过 Vite Proxy 请求真实 Spring Boot、MySQL 与 Redis。</p>
+  <section v-if="loading" class="empty" role="status">正在加载商城…</section>
+  <section v-else-if="error" class="empty" role="alert"><p>{{ error }}</p><button class="btn secondary" @click="load">重试</button></section>
+  <template v-else-if="home">
+    <section v-if="featured" class="hero" aria-label="精选推荐">
+      <div class="feature">
+        <div class="feature-copy">
+          <p class="eyebrow">精选推荐 · ARCADIA</p>
+          <h1>{{ featured.name }}</h1>
+          <p class="zh">{{ featured.categories.map(t => t.name).join(' · ') }}</p>
+          <PriceDisplay :original-price="featured.originalPrice" :current-price="featured.currentPrice" :discount-percent="featured.discountPercent" />
+          <RouterLink class="btn" :to="'/games/' + featured.id">查看游戏</RouterLink>
+        </div>
+        <CatalogArt class="feature-cover" :url="featured.coverUrl" :alt="featured.name" />
       </div>
-      <ElButton type="primary" :loading="loading" @click="check">重新检查</ElButton>
-    </div>
-    <ElAlert v-if="error" :title="error" type="error" :closable="false" show-icon />
-    <div class="status-grid">
-      <div v-for="service in ['Spring Boot', 'MySQL', 'Redis']" :key="service" class="service">
-        <span>{{ service }}</span>
-        <ElTag v-if="health" type="success">UP</ElTag>
-        <ElTag v-else type="info">{{ loading ? '检查中' : '未确认' }}</ElTag>
+      <div class="hero-list">
+        <button v-for="(game, i) in home.featured" :key="game.id" type="button" :class="['hero-option', { active: i === selected }]" :aria-pressed="i === selected" @click="selected = i">
+          <CatalogArt :url="game.coverUrl" :alt="game.name" /><span class="name">{{ game.name }}</span>
+        </button>
       </div>
-    </div>
-    <p v-if="requestId" class="muted request-id">requestId: {{ requestId }}</p>
-    <p class="muted">此区域只在 Vite 开发模式显示；不代表业务接口已实现。</p>
-  </section>
-  <p v-else class="muted">Arcadia 工程已初始化，商城功能将在后续阶段开放。</p>
+    </section>
+    <section v-else class="panel"><p class="eyebrow">ARCADIA</p><h1>Discover Worlds Beyond.</h1><p class="muted">探索不止一个世界。</p><RouterLink class="btn secondary" to="/browse">浏览游戏</RouterLink></section>
+    <section v-for="section in sections" :key="section.title" class="section">
+      <div class="section-head"><h2>{{ section.title }}</h2><RouterLink class="textlink" :to="{ path: '/browse', query: section.query }">查看更多 →</RouterLink></div>
+      <div v-if="section.items.length" class="card-grid"><GameCard v-for="game in section.items" :key="game.id" :game="game" /></div>
+      <div v-else class="empty muted">暂无{{ section.title }}</div>
+    </section>
+  </template>
 </template>

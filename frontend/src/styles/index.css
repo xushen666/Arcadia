@@ -499,3 +499,9 @@ tbody tr:hover { background: var(--raised); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* S4.2：复用 S2 已有布局，仅补齐真实页面缺少的布局。 */
+.catalog-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 100; display: grid; place-content: center; gap: 16px; padding: 24px; }
+.catalog-lightbox .btn { justify-self: end; }
+.catalog-lightbox .media { width: min(86vw, 1100px); max-height: 75vh; }
+.filtergroup .input { min-width: 0; width: 100%; }

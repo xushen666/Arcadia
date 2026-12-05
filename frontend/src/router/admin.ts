@@ -2,6 +2,10 @@
 import type { RouteRecordRaw } from 'vue-router'
 import AdminLayout from '../layouts/AdminLayout.vue'
 import UserManageView from '../views/admin/UserManageView.vue'
+import GameManageView from '../views/admin/GameManageView.vue'
+import GameEditView from '../views/admin/GameEditView.vue'
+import TaxonomyManageView from '../views/admin/TaxonomyManageView.vue'
+import PromotionManageView from '../views/admin/PromotionManageView.vue'
 import PendingStageView from '../views/common/PendingStageView.vue'
 
 export const adminRoutes: RouteRecordRaw = {
@@ -16,28 +20,28 @@ export const adminRoutes: RouteRecordRaw = {
     },
     {
       path: 'games',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '商品管理', stage: 'S4.2 · 游戏目录' },
+      component: GameManageView,
+      meta: { access: 'ADMIN', title: '商品管理' },
     },
     {
       path: 'games/new',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '创建商品', stage: 'S4.2 · 游戏目录' },
+      component: GameEditView,
+      meta: { access: 'ADMIN', title: '创建商品' },
     },
     {
       path: 'games/:gameId/edit',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '编辑商品', stage: 'S4.2 · 游戏目录' },
+      component: GameEditView,
+      meta: { access: 'ADMIN', title: '编辑商品' },
     },
     {
       path: 'taxonomy',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '分类标签', stage: 'S4.2 · 游戏目录' },
+      component: TaxonomyManageView,
+      meta: { access: 'ADMIN', title: '分类标签' },
     },
     {
       path: 'promotions',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '促销管理', stage: 'S4.2 · 游戏目录' },
+      component: PromotionManageView,
+      meta: { access: 'ADMIN', title: '促销管理' },
     },
     {
       path: 'orders',

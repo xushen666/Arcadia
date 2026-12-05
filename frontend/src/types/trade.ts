@@ -6,6 +6,11 @@ export interface CartItem {game:RelatedGame;createdAt:string;purchasable:boolean
 export interface CartResult {items:CartItem[];purchasableCount:number;totalAmount:string}
 export interface QuoteItem {gameId:string;gameName:string;originalPrice:string;finalPrice:string}
 export interface Quote {items:QuoteItem[];originalAmount:string;discountAmount:string;totalAmount:string}
+export interface PurchaseConflict {
+  gameId: string
+  reason: 'GAME_UNAVAILABLE' | 'GAME_ALREADY_OWNED'
+}
+export interface PurchaseConflicts { items: PurchaseConflict[] }
 export interface ConfirmedItem {gameId:string;confirmedPrice:string}
 export interface OrderSummary {orderNo:string;status:OrderStatus;totalAmount:string;itemCount:number;createdAt:string;expiresAt:string;completedAt:string|null;cancelledAt:string|null;payable:boolean}
 export interface OrderLine extends QuoteItem {discountAmount:string}

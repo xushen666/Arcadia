@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.arcadia.user.mapper.UserMapper;
+import com.arcadia.user.service.UserService;
 import com.arcadia.operation.service.ActivityLogService;
 import com.arcadia.notification.service.EmailTaskService;
 import com.arcadia.notification.vo.EmailContentVO;
@@ -32,8 +32,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.TransactionException;
 @Service public class PaymentServiceImpl implements PaymentService{
-    private final OrderMapper orders;private final OrderItemMapper items;private final PaymentMapper payments;private final GamePriceService prices;private final CheckoutService checkout;private final OrderQueryService query;private final LibraryService library;private final WishlistService wishlist;private final CartService cart;private final ActivityLogService logs;private final EmailTaskService email;private final UserMapper users;private final GameQueryService catalog;private final TransactionTemplate tx;private final boolean mockFailure;
-    public PaymentServiceImpl(OrderMapper orders,OrderItemMapper items,PaymentMapper payments,GamePriceService prices,CheckoutService checkout,OrderQueryService query,LibraryService library,WishlistService wishlist,CartService cart,ActivityLogService logs,EmailTaskService email,UserMapper users,GameQueryService catalog,TransactionTemplate tx,Environment env,@Value("${arcadia.trade.test-payment-failure:false}") boolean fail){
+    private final OrderMapper orders;private final OrderItemMapper items;private final PaymentMapper payments;private final GamePriceService prices;private final CheckoutService checkout;private final OrderQueryService query;private final LibraryService library;private final WishlistService wishlist;private final CartService cart;private final ActivityLogService logs;private final EmailTaskService email;private final UserService users;private final GameQueryService catalog;private final TransactionTemplate tx;private final boolean mockFailure;
+    public PaymentServiceImpl(OrderMapper orders,OrderItemMapper items,PaymentMapper payments,GamePriceService prices,CheckoutService checkout,OrderQueryService query,LibraryService library,WishlistService wishlist,CartService cart,ActivityLogService logs,EmailTaskService email,UserService users,GameQueryService catalog,TransactionTemplate tx,Environment env,@Value("${arcadia.trade.test-payment-failure:false}") boolean fail){
         this.orders=orders;this.items=items;this.payments=payments;this.prices=prices;this.checkout=checkout;this.query=query;this.library=library;this.wishlist=wishlist;this.cart=cart;this.logs=logs;this.email=email;this.users=users;this.catalog=catalog;this.tx=tx;this.mockFailure=fail&&env.matchesProfiles("test & !prod");
     }
     private void cancelExpired(Order o){o.setStatus(2);o.setCancelledAt(now());orders.updateById(o);}
@@ -50,12 +50,12 @@ import org.springframework.transaction.TransactionException;
                 LocalDateTime at=now();if(!at.isBefore(o.getExpiresAt())){cancelExpired(o);return null;}
                 checkout.checkLocked(uid,games,ids);
                 if(o.getTotalAmount().signum()!=0&&mockFailure)throw error(ErrorCode.PAYMENT_FAILED);
-                var user=users.selectById(uid);if(user==null)throw error(ErrorCode.SERVICE_UNAVAILABLE);
+                String recipient=users.getUserEmail(uid);
                 Payment p=new Payment();p.setOrderId(o.getId());p.setPaymentNo("PAY"+UUID.randomUUID().toString().replace("-",""));p.setAmount(o.getTotalAmount());p.setPaymentMethod(o.getTotalAmount().signum()==0?1:0);p.setPaidAt(at);payments.insert(p);
                 for(var line:lines){library.grant(uid,line.getGameId(),line.getId(),at);logs.recordPurchase(uid,line.getGameId(),line.getId(),at);}
                 cart.removePurchased(uid,ids);wishlist.removePurchased(uid,ids);
                 o.setStatus(1);o.setCompletedAt(at);orders.updateById(o);
-                email.enqueue(o.getId(),user.getEmail(),new EmailContentVO(o.getOrderNo(),lines.stream().map(OrderItem::getGameName).toList(),money(o.getTotalAmount()),toInstant(at)));
+                email.enqueue(o.getId(),recipient,new EmailContentVO(o.getOrderNo(),lines.stream().map(OrderItem::getGameName).toList(),money(o.getTotalAmount()),toInstant(at)));
                 for(long id:ids)catalog.invalidate(id);
                 return new PaymentResultVO(o.getOrderNo(),p.getPaymentNo(),PaymentMethod.fromCode(p.getPaymentMethod()),money(p.getAmount()),OrderStatus.COMPLETED,toInstant(at),ids.stream().map(String::valueOf).toList());
             });

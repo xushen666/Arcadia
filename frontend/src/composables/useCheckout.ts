@@ -1,7 +1,7 @@
 // AI 辅助生成（S4.4）：订单未知结果时原键原请求重放，不自动生成新请求。
 import { ref, watch, type Ref } from 'vue'
 import { useAuthStore,onAccountChanged } from '../stores/auth'
-import { fetchQuote,createOrder } from '../api/trade'
+import { fetchQuote,createOrder,describePurchaseError } from '../api/trade'
 import { extractApiError,describeRequestError } from '../api/request'
 import type { ConfirmedItem,Quote,OrderDetail } from '../types/trade'
 const STORAGE='arcadia-checkout-pending'
@@ -19,12 +19,13 @@ export function useCheckout(ids:Ref<string[]>){
    if(!auth.isPlayer)return
    if(!ids.value.length||ids.value.length>50){error.value='请选择 1～50 款游戏';return}
    busy.value=true
-   try{const q=await fetchQuote(ids.value);if(n===seq&&token===auth.token)quote.value=q}catch(e){if(n===seq&&token===auth.token)error.value=describeRequestError(e)}finally{if(n===seq)busy.value=false}
+   try{const q=await fetchQuote(ids.value);if(n===seq&&token===auth.token)quote.value=q}catch(e){if(n===seq&&token===auth.token)error.value=describePurchaseError(e)}finally{if(n===seq)busy.value=false}
  }
  watch(()=>[auth.token,auth.user?.id,ids.value.join(',')],load,{immediate:true})
  async function submit():Promise<OrderDetail|null>{
    if(busy.value||!auth.isPlayer||!current())return null
    const token=auth.token,uid=current()!,n=++seq
+   const recoveringUnknownOrder = uncertain.value
    let request=pending.value
    if(!request){if(!quote.value)return null;request={userId:uid,key:crypto.randomUUID(),items:quote.value.items.map(i=>({gameId:i.gameId,confirmedPrice:i.finalPrice}))}}
    if(request.userId!==uid)return null
@@ -38,10 +39,16 @@ export function useCheckout(ids:Ref<string[]>){
    }catch(e){
       if(token!==auth.token||uid!==current()||n!==seq)return null
       const info=extractApiError(e)
+      if (info.status === 429) {
+         if (!recoveringUnknownOrder) clear()
+         error.value = describeRequestError(e)
+         return null
+      }
       if(info.code==='IDEMPOTENCY_CONFLICT'){uncertain.value=true;error.value='原幂等键内容冲突，请通过订单列表核查，勿重复下单。';return null}
       if(info.code==='PRICE_CHANGED'&&info.data){clear();quote.value=info.data as Quote;error.value='价格已变化，请重新确认逐款价格。'}
       else if(['GAME_UNAVAILABLE','GAME_ALREADY_OWNED','INVALID_PARAMETER'].includes(info.code)){
-         clear();quote.value=null;error.value=describeRequestError(e)
+         error.value=describePurchaseError(e,quote.value?.items)
+         clear();quote.value=null
       }else{uncertain.value=true;error.value='下单结果暂无法确认。请保留原请求并重试。'+describeRequestError(e)}
       return null
    }finally{if(n===seq)busy.value=false}

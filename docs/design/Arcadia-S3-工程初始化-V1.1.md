@@ -1,9 +1,9 @@
 # S3 · Arcadia 工程初始化
 
-> 版本：V1.1（用户确认技术升级，待本地运行验收）
+> 版本：V1.1（用户确认技术升级及本地运行验收）
 > 日期：2026-12-05
 > 基线：main 245485f39cf133e471eb3f88a8a2551c13ad75f9；S2.5 V01–V03 已通过。
-> 状态：后端、前端、数据库和开发配置已提交独立分支，未合并 main。当前环境不能下载 Maven/npm 依赖或运行 Docker，真实构建、SQL 执行和浏览器联调待本地验收。
+> 状态：S3 本地运行验收通过，记录提交在 `s3-initialization` 和 PR #3。验收起点为 `0b35773`，S4 待启动。
 
 ## 一、初始化目标和范围
 
@@ -21,7 +21,7 @@
 | 数据 | MySQL 8.4.13.1 LTS、Redis 8.2.12 Extended 官方镜像，Docker Engine 29.10.1 / Compose 5.8.1；实际镜像版本与 digest 在本地验收记录 |
 | OSS / SMTP | 配置入口预留；暂不选择供应商或使用真实凭证，实际 SDK、隔离 Bucket、邮箱服务和配额在对应模块落实 |
 
-2026-12-05 用户确认从 Boot 3.5 升级到 Boot 4.2、Java 25 LTS 以及上述前端和基础设施升级。选择仍受维护的稳定版本，不跨至 TypeScript 7、Vue 预发行版或 MySQL Innovation；Redis 8.2 Extended 维护至 2030-09-01。补丁版本与依赖范围已经核对公开发行信息，尚未完成真实依赖解析或兼容性验收。生产端保持默认拒绝，开发 Swagger/OpenAPI 不进入生产访问面。Redis 8.x 使用官方提供的许可选项；公开部署及再分发前确认适用许可。
+2026-12-05 用户确认从 Boot 3.5 升级到 Boot 4.2、Java 25 LTS 以及上述前端和基础设施升级。实际解析、构建与运行结果见第六节，前端解析版本由锁文件固定。生产端保持默认拒绝，Swagger/OpenAPI 只在开发环境开放。Redis 8.2 Extended 维护至 2030-09-01。Redis 8.x 使用官方提供的许可选项，公开部署及再分发前确认适用许可。
 
 来源：
 - https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes
@@ -52,7 +52,7 @@ Arcadia/
 │       ├── main/resources/application*.yml
 │       └── test/java/com/arcadia/infrastructure/
 ├── frontend/
-│   ├── package.json, tsconfig.json, vite.config.ts, index.html
+│   ├── package.json, package-lock.json, tsconfig.json, vite.config.ts, index.html
 │   ├── public/logo.svg
 │   └── src/{api,types,router,stores,layouts,views,components,styles}/
 ├── database/{schema.sql,seed.sql}
@@ -68,7 +68,7 @@ Arcadia/
 
 DDL 从 S1.2 详细数据字典生成全部 14 张表，19 个外键，保留主键、唯一键、状态检查、订单快照、权限版本与邮件占用约束。金额采用 DECIMAL(12,2)，标识精确比较采用 utf8mb4_0900_bin，默认文本 utf8mb4_0900_ai_ci；用户名和邮箱仍由服务层规范化。时间存储初始采用 UTC DATETIME(6)，连接统一 UTC；Java/DTO 对精度、边界及超过微秒输入的处理在对应业务实现测试，不缩窄已冻结请求格式。跨表约束在事务中落实，不由 DDL 冒充已完成。
 
-seed 只提供非敏感分类数据，无真实用户或密码。管理员后续采用一次性显式本地管理初始化命令，使用外部输入的密码生成 BCrypt 哈希，不增加公网初始化 API，不提交默认管理员。具体代码在 User 模块实现。
+seed 只提供非敏感分类和标签数据。脚本显式将导入会话设为 `utf8mb4`，确保首次初始化正确存储中文。管理员后续采用一次性本地管理初始化命令，使用外部输入的密码生成 BCrypt 哈希，具体代码在 User 模块实现。
 
 本地 Compose 只启动 MySQL/Redis，绑定 127.0.0.1:3307→3306、127.0.0.1:6380→6379，保留原 Windows 服务和 TravelMate 容器，独立持久卷、Redis AOF/noeviction、非空环境密码。Redis 可用性不等于 JWT 撤销完整性；A04 的故障停认证及轮换密钥在 User 和部署阶段验收。SQL 仅首次空数据卷执行，不删除已有卷、不重复执行建表脚本。生产四服务 Compose、Nginx HTTPS、Dockerfile、部署和备份在正式部署阶段建立，不将当前开发配置用于公网。
 
@@ -122,23 +122,33 @@ curl.exe -i http://127.0.0.1:8080/v3/api-docs
 cd frontend
 node -v
 npm -v
-npm install
+npm ci
+npm run typecheck
 npm run build
 npm run dev
 ```
 
-首次 npm install 生成真实 package-lock.json，验收后提交它；后续使用 npm ci。不使用 --force 或 --legacy-peer-deps 掩盖依赖冲突。打开 http://127.0.0.1:5173/，检查三个连接状态、requestId、深浅/跟随系统主题与刷新持久化。前端使用同源 Vite Proxy，不自行开启宽泛 CORS。
+`frontend/package-lock.json` 已由 npm 11.12.1 实际安装生成，使用 `npm ci` 按锁文件安装。打开 http://127.0.0.1:5173/，检查三个连接状态、requestId、深浅及跟随系统主题与刷新持久化。前端通过同源 Vite Proxy 连接后端。
 
 ## 六、S3 退出验收
 
 | 检查 | 通过标准 | 当前证据 |
 | --- | --- | --- |
-| 基础依赖 | 实际 Java/Maven/Node/npm/Docker 版本符合配置，npm lock 生成 | 待本地 |
-| SQL 与数据 | 新隔离空库成功初始化 14 表、外键及 CHECK 约束实际存在，基础分类正常 | 14 表/19 外键静态核对通过；运行待验收 |
-| Redis | 真实 PONG、AOF/noeviction 配置实际生效 | 配置已编写；运行待验收 |
-| 后端 | mvn test 与 package 成功；探针、401、依赖故障 503；严格 JSON 拒绝非法输入；dev OpenAPI 正常、prod 不开放探针或 Swagger | 升级后源码及 MVC/Jackson 测试已提交；待执行 |
-| 前端 | npm install、npm run build 成功；真实 Vite 代理请求、主题切换与持久化 | 源码已提交；待执行 |
-| 版本控制 | 依赖锁文件、真实测试记录提交；main 无未审查改动，无密钥入库 | 独立分支；锁及测试结果待本地 |
+| 基础依赖 | 实际 Java/Maven/Node/npm/Docker 版本符合配置，npm lock 生成 | Windows 11 + WSL 2 实测 Temurin 25.0.5.1、Maven 3.10.2、Node 24.14.0、npm 11.12.1、Docker Engine 29.10.1、Compose 5.8.1。`npm ci` 重装后锁文件哈希一致。 |
+| SQL 与数据 | 新隔离空库成功初始化 14 表、外键及 CHECK 约束实际存在，基础分类正常 | MySQL 服务器 8.4.13，UTC `+00:00`。14 张 InnoDB 表、14 个主键、19 个外键、16 个唯一约束、12 个 CHECK。非法插入实测分别被外键、唯一键与 CHECK 拒绝。8 条种子为 5 个分类和 3 个标签，用户表为空。 |
+| Redis | 真实 PONG、AOF/noeviction 配置实际生效 | Redis 8.2.12 认证后返回 PONG，未认证返回 NOAUTH。AOF 启用，`appendfsync=everysec`、`maxmemory-policy=noeviction` 生效。`WAITAOF` 确认带过期时间的测试写入已完成本地 fsync。 |
+| 后端 | 构建与测试、开发探针、统一响应、严格 JSON、Swagger 环境边界 | `clean verify` 构建可执行 JAR，最新测试复测 5/5 通过。开发探针 HTTP 200，MySQL 与 Redis 均为 `UP`。受保护接口返回 401，隔离的 Redis 连接故障返回 503。开发 Swagger UI 和 OpenAPI 可用，生产 Swagger、OpenAPI 与开发探针均返回 401。 |
+| 前端 | 安装、类型检查及构建、真实 Vite 代理、主题切换与持久化 | `npm install`、`npm ci`、`npm run typecheck` 和 `npm run build` 均通过。Chromium / Playwright 经 Vite 代理实测三个组件均为 `UP`，明暗偏好刷新后保持，跟随系统随系统设置变化。 |
+| 版本控制 | 独立分支、实际锁文件与验收证据、凭证隔离 | `frontend/package-lock.json` 和本记录提交至 `s3-initialization`，更新 PR #3。随机本地密码留在 Git 忽略的 `.env`。 |
 
-本轮实际检查执行环境为 Java 21.0.12.1 与 Node 22.16.0，没有 Maven 和 Docker，GitHub/Maven Central/npm Registry DNS 不可解析，未执行实际构建或服务启动。没有生成或伪造依赖锁文件、运行日志、截图或测试通过结果。公开部署前仍需核对安全维护、真实凭证、OSS/SMTP 服务、TLS、素材授权及 S1.5 A02–A08。S3 验收完成后再进入业务开发，建议从 User 模块开始。
+验收前确认 3307、6380、8080、5173 空闲。MySQL 和 Redis 使用独立 Arcadia 容器及持久卷。镜像 `mysql:8.4.13.1` 的仓库摘要为 `sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5`，`redis:8.2.12` 为 `sha256:b5f8ef9acac81e0c2fde20f83f69e9c7dc6491f9a8e21c1f7e2cad20605edfa3`。
+
+### 验收修复与证据
+
+- MySQL 首次导入时客户端默认以 `latin1` 读取中文，实际种子记录出现乱码。`database/seed.sql` 增加 `SET NAMES utf8mb4`。在同一隔离库内用临时表复现并复测，8 条记录的 UTF-8 字节和排序均与源文件一致。仅对本次新建 Arcadia 库中匹配原错误字节的 8 条记录执行了事务更正。
+- Jackson Databind 3.1.8 的数字枚举开关已移到 `EnumFeature`。按实际 API 迁移配置，回归测试验证合法枚举名可读、数字枚举被拒绝。实际 Spring MVC 测试上下文也验证未知字段、重复键、字符串到整数以及浮点数到整数均被拒绝。JAR 的应用 class-file 主版本为 69（Java 25），实际加载 Spring Boot 4.2.0、MyBatis-Plus 3.5.18.1 和 Springdoc 3.2.1。
+- 真实 HTTP 响应验证了 `code`、`message`、`data`、`requestId` 四字段及 `Cache-Control: no-store`。服务端覆盖客户端传入的 requestId，响应头和正文一致，重复请求获得新 ID。浏览器实际渲染三个 `UP` 状态和匹配的 requestId，并成功加载开发 Swagger 中的探针定义。
+- 本次验收复用了本机已安装工具。Maven 使用独立缓存和临时 Central 设置完成构建，绕开验收环境中不可达的本机镜像，系统配置保持原样。前端锁定 Vue 3.5.47、TypeScript 6.0.3、Vite 8.4.1、Vue Router 5.6.1、Pinia 4.1.0；其余精确版本见锁文件。
+
+**结论：S3 工程初始化本地验收通过。S4 业务开发待启动。**
 

@@ -20,13 +20,13 @@ Arcadia 是《网络应用架构设计与开发》课程的数字游戏商城项
 
 ## 当前进度
 
-S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化及用户批准的技术版本修订已交付，待本地构建、数据库与前后端联调验收。
+S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化已通过本地验收，后端测试与构建、前端锁文件与构建、隔离 MySQL/Redis 和浏览器联调均已验证。成果在 `s3-initialization` 分支及 PR #3，S4 业务开发待启动。
 
 [交互原型的运行方式和功能清单](docs/prototypes/s2.3/README.md) · [浏览器截图](docs/prototypes/s2.3/SCREENSHOTS.md) · [交互验证记录](docs/prototypes/s2.3/browser-checks.txt)
 
 ## 开发运行
 
-S3 已建立 backend、frontend、database 和本地 MySQL/Redis 配置。请按 [S3 工程初始化](docs/design/Arcadia-S3-工程初始化-V1.1.md) 的运行步骤完成首次启动和验收；本地 Vue 5173、Spring Boot 8080、MySQL 3307→3306、Redis 6380→6379；保留原本机 MySQL。不得将开发探针、Swagger 或开发 Compose 作为生产部署。
+本地 Vue 使用 5173，Spring Boot 使用 8080，Arcadia 的 MySQL 和 Redis 分别映射到 3307 和 6380。前端按锁文件运行 `npm ci`，Swagger 仅在后端 dev profile 下开放。[运行步骤与实际验收记录](docs/design/Arcadia-S3-工程初始化-V1.1.md)
 
 ## 正式设计文档
 

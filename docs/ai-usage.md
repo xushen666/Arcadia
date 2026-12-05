@@ -78,3 +78,13 @@
 - 用户已明确确认 Java 25 LTS、Boot 4.2、前端大版本升级、MySQL 8.4/Redis 8.2 和 3307/6380 端口，以及文档同步；禁止自动合并。此前本机输出核对 Temurin 25.0.5.1、Maven 3.10.2、Node 24.14.0、npm 11.12.1、Docker 29.10.1、Compose 5.8.1，mysqld 占用 3306。
 - 更新 POM、Boot 4 Jackson/安全/测试配置、dev-only Springdoc、npm 依赖与 Compose 端口、环境变量；新增严格 JSON 测试断言。S1.1 V1.3、S1.4 V1.1、S1.5 V1.2、S3 V1.1 为新版本，旧版保存在 Git 历史；S1.3 仅更新框架引用，S1.2、S2 和 SQL 不变。
 - 公开发行记录核对；真实 Maven/npm 解析、Java 25 构建、Docker 运行和浏览器联调仍待本地。执行环境 Java 21 / Node 22，缺 Maven/Docker，依赖域名解析失败。不伪造 lock 文件或测试报告，不擅自降级，不合并 main。
+
+## 2026-12-05 · S3 本地运行验收（Codex）
+
+> 验证前端、后端、MySQL、Redis 的真实通信。
+>
+> 完成后提交并推送至 s3-initialization 分支，更新现有 PR #3。
+
+- 并行复用本机已安装的工具验收后端、前端和隔离容器。诊断并修复种子客户端编码与 Jackson 3 数字枚举配置，补充枚举测试并生成真实的 `frontend/package-lock.json`。
+- 实际执行 Maven `clean verify`、后端 5 项测试、`npm install`、`npm ci`、类型检查及前端构建。验证 MySQL 约束和 8 条中文种子，确认 Redis AOF 写入落盘并启用 `noeviction`。
+- 使用真实服务与 Chromium / Playwright 检查 Vite 代理、主题、统一响应、requestId、401 及开发/生产 Swagger 隔离。通过隔离故障实例验证 503。实际结果见 [S3 验收记录](design/Arcadia-S3-工程初始化-V1.1.md)。

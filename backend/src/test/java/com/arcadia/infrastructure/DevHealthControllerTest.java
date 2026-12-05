@@ -6,6 +6,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.core.JacksonException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -16,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -23,7 +25,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // AI 辅助生成（S3）：MVC 层验证，不以 Mock 代替真实 MySQL/Redis 连通验收。
-@WebMvcTest(DevHealthController.class)
+@WebMvcTest(controllers = DevHealthController.class,
+    excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
 @ActiveProfiles("dev")
 @Import({SecurityConfig.class, JacksonConfig.class})
 class DevHealthControllerTest {
@@ -65,6 +68,16 @@ class DevHealthControllerTest {
     }
 
     record Example(int value) {}
+
+    @Test
+    void strictJsonRejectsNumericEnums() {
+        assertEquals(new EnumExample(State.READY), mapper.readValue("{\"state\":\"READY\"}", EnumExample.class));
+        assertThrows(JacksonException.class, () -> mapper.readValue("{\"state\":0}", EnumExample.class));
+    }
+
+    enum State { READY }
+
+    record EnumExample(State state) {}
 
     @Test
     void protectedRoutesFailClosed() throws Exception {

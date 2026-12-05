@@ -45,13 +45,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function clearLocalSession() {
-    const hadUser = user.value?.id ?? null
+  function clearLocalSession({ preserveRecovery = false } = {}) {
     persistToken(null)
     user.value = null
     restoreError.value = ''
     initialized.value = true
-    if (hadUser !== null) {
+    if (!preserveRecovery) {
       notifyAccountChanged(null)
     }
   }
@@ -60,7 +59,8 @@ export const useAuthStore = defineStore('auth', () => {
     getToken: () => token.value,
     onTokenInvalidated: (invalidatedToken: string) => {
       if (token.value && token.value === invalidatedToken) {
-        clearLocalSession()
+        // 同账号重新登录后仍可恢复未确认的下单请求，账号变更时再清理。
+        clearLocalSession({ preserveRecovery: true })
         sessionExpiredNotice.value = true
       }
     },
@@ -89,7 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
         const info = extractApiError(err)
         if (info.status === 401) {
           if (token.value === activeToken) {
-            clearLocalSession()
+            clearLocalSession({ preserveRecovery: true })
           }
         } else if (token.value === activeToken) {
           // 503 或网络抖动不误注销，保留令牌；显式重试后恢复身份。
@@ -168,7 +168,7 @@ export const useAuthStore = defineStore('auth', () => {
       const info = extractApiError(err)
       if (info.status === 401) {
         // 拦截器可能已清除此令牌；不得清除随后登录的新账户。
-        if (token.value === activeToken) clearLocalSession()
+        if (token.value === activeToken || token.value === null) clearLocalSession()
         return
       }
       throw err

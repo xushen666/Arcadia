@@ -1,14 +1,14 @@
 # S1.4 · Arcadia 项目工程结构设计
 
-> 文档版本：V1.0（审查修订正式版）  
+> 文档版本：V1.1（技术版本与工程配置修订版）  
 > 所属阶段：S1 系统详细设计 · S1.4 工程结构设计  
-> 设计基线：S1.1 V1.2、S1.2 V1.3、S1.3 V1.0  
+> 设计基线：S1.1 V1.3、S1.2 V1.3、S1.3 V1.0  
 > 状态：正式工程结构设计，待 S1.5 综合审查及 S3 初始化、实现与验证。  
 > 日期：2026-12-04
 
 ## 一、设计目标及范围
 
-Arcadia 是面向玩家及运营人员的数字游戏商城，采用 B/S、前后端分离、模块化单体。后端为 Java 17、Spring Boot 3、Spring Security、MyBatis-Plus、MySQL 8、Redis、OSS、Spring Mail；前端为 Vue 3、TypeScript、Vite、Vue Router、Pinia、Axios，商城使用 Tailwind CSS/CSS Variables 和自定义组件，后台使用 Element Plus，报表使用 ECharts。单 Vue 工程、单 Maven 工程、六个后端业务模块、14 张业务表、58 个 RESTful API；Docker Compose + Nginx 部署。
+Arcadia 是面向玩家及运营人员的数字游戏商城，采用 B/S、前后端分离、模块化单体。后端为 Java 25 LTS、Spring Boot 4.2、Spring Security、MyBatis-Plus、MySQL 8.4 LTS、Redis 8.2 Extended、OSS、Spring Mail；前端为 Vue 3、TypeScript、Vite、Vue Router、Pinia、Axios，商城使用 Tailwind CSS/CSS Variables 和自定义组件，后台使用 Element Plus，报表使用 ECharts。单 Vue 工程、单 Maven 工程、六个后端业务模块、14 张业务表、58 个 RESTful API；Docker Compose + Nginx 部署。
 
 本阶段把既有契约落实到目录、类、模块依赖及开发规范，不新增功能、表、接口或中间件，不编写业务代码。单 JWT（无 Refresh Token、Session、自动续期），仅 OSS（无本地文件持久化），不引入 Elasticsearch、微服务、消息中间件。继续使用模拟支付、数字权益自动授权和邮件确认。
 
@@ -738,6 +738,8 @@ API 及 types 与六模块一一对应，不为每个接口建文件。`request.
 
 ## 七、配置、数据库与部署
 
+S3 修订采用 Spring Boot 4.2 WebMVC Starter、Jackson 3、Boot 4 专用 MyBatis-Plus Starter 及对应 MVC/Security 测试模块；本地宿主机 Maven/Vite 连接容器 MySQL `127.0.0.1:3307`（容器 3306）和 Redis `127.0.0.1:6380`（容器 6379），不占用用户已有数据库端口。Swagger/OpenAPI 仅开发环境开放，生产默认关闭。正式部署仍使用容器内部端口与同源 HTTPS；详细版本与运行验收见 S3 V1.1。
+
 | 文件 | 职责 |
 | --- | --- |
 | application.yml | 公共参数、环境变量引用、Mapper XML、UTC、请求限制等 |
@@ -746,7 +748,7 @@ API 及 types 与六模块一一对应，不为每个接口建文件。`request.
 | application-test.yml | 独立测试数据源及测试依赖配置 |
 | .env.example | 变量名与非敏感占位值；真实 .env 不提交 |
 | schema.sql / seed.sql | DDL、初始非敏感数据，按依赖顺序执行 |
-| backend/Dockerfile | Maven 构建与 Java 17 运行镜像 |
+| backend/Dockerfile | Maven 构建与 Java 25 LTS 运行镜像 |
 | frontend/Dockerfile | Vue 构建后复制到 Nginx 镜像 |
 | deploy/nginx.conf | HTTPS、SPA 回退、保留 /api/v1 前缀转发、上传限制、CSP |
 | deploy/redis.conf | noeviction、持久化、安全配置 |
@@ -790,7 +792,7 @@ S1.4 特有结构验收：逐一检查 21 对业务 Service 接口与实现、20
 
 ### 8.2 文档及课程交付
 
-`docs/design/` 保留已确认 S0、S1.1 V1.2、S1.2 V1.3、S1.3 V1.0、本文及后续阶段文档；`docs/testing/` 记录测试方案、实际结果及截图；`deployment.md` 记录上线、回滚、备份、校园网可访问性、证书和运维；`ai-usage.md` 记录真实提示词、使用工具、修改内容、验证及人工审查。README 必须写明学号、姓名、代码文件说明、运行方式、项目介绍及部署信息。测试账号口令在课程提交要求允许的受控渠道提供，不提交生产凭证。报告按学校模板整理，覆盖系统设计、关键代码、测试及截图、部署过程、链接、参考资料和 AI 使用总结。提交后至少三个月保证校园网正常访问（ex.html）；实验报告模板给出提交日期 2027-01-13，课程课件同时要求期末考试时提交，最终以教师通知为准。
+`docs/design/` 保留已确认 S0、S1.1 V1.3、S1.2 V1.3、S1.3 V1.0、本文及后续阶段文档；`docs/testing/` 记录测试方案、实际结果及截图；`deployment.md` 记录上线、回滚、备份、校园网可访问性、证书和运维；`ai-usage.md` 记录真实提示词、使用工具、修改内容、验证及人工审查。README 必须写明学号、姓名、代码文件说明、运行方式、项目介绍及部署信息。测试账号口令在课程提交要求允许的受控渠道提供，不提交生产凭证。报告按学校模板整理，覆盖系统设计、关键代码、测试及截图、部署过程、链接、参考资料和 AI 使用总结。提交后至少三个月保证校园网正常访问（ex.html）；实验报告模板给出提交日期 2027-01-13，课程课件同时要求期末考试时提交，最终以教师通知为准。
 
 ### 8.3 命名与开发规范
 
@@ -810,7 +812,7 @@ S1.4 特有结构验收：逐一检查 21 对业务 Service 接口与实现、20
 | CSS | kebab-case，语义变量如 --color-background |
 | Git | feat(trade): 实现订单创建；fix(user): 修复注销；refactor / test / docs / chore |
 
-Spring Boot 3 使用 jakarta 命名空间；构造器注入；方法命名体现业务而不是仅 CRUD；避免通用 BaseController/BaseService 抹平业务语义。日志脱敏，不记录 JWT、密码及凭证；SQL 参数绑定，禁止拼接未经白名单验证的排序表达式。关键规则、事务、非显然并发逻辑有注释。前端采用 TypeScript 明确类型；不滥用 any，不把路由守卫作为安全边界。
+Spring Boot 4.2 使用 jakarta 命名空间；构造器注入；方法命名体现业务而不是仅 CRUD；避免通用 BaseController/BaseService 抹平业务语义。日志脱敏，不记录 JWT、密码及凭证；SQL 参数绑定，禁止拼接未经白名单验证的排序表达式。关键规则、事务、非显然并发逻辑有注释。前端采用 TypeScript 明确类型；不滥用 any，不把路由守卫作为安全边界。
 
 `AGENTS.md` 记录技术栈、基线、目录及依赖边界、构建测试命令、禁止事项、阶段目标；命令在 S3 实际初始化后填写。AI 辅助遵循 vb.html：先读后写、按功能小步实现、运行验证、审查 diff、真实 Git 提交、保留提示词；直接采纳的 AI 生成代码段按课程要求注释标注；本人须能解释核心代码，安全密钥不得输入 AI 或提交仓库，不伪造截图、地址、测试账号。Codex 默认工作区写入，设计阶段只读；禁止完全访问。Git 不强制复杂分支模型，保持主分支稳定，按功能点提交。
 
@@ -860,7 +862,7 @@ Spring Boot 3 使用 jakarta 命名空间；构造器注入；方法命名体现
 
 ## 十、设计依据
 
-- `Arcadia-S1.1-总体架构设计-V1.2.md`，特别是第四至九章、十一至十二章。
+- `Arcadia-S1.1-总体架构设计-V1.3.md`，特别是第四至九章、十一至十二章。
 - `Arcadia-S1.2-数据库设计-V1.3.md`，特别是第三、五、七至十一、十三章。
 - `Arcadia-S1.3-API接口设计-V1.0(1).md`（正式 V1.0，上传文件名带 (1)），特别是第二至七章、八至十四章。
 - `ex.html`（课程实验，尤其第 3、5、6、8 页）；`vb.html`（尤其第 3、5、10–13、18–21 页）；`实验报告模板.docx`。

@@ -70,3 +70,11 @@
 - main 245485f39cf133e471eb3f88a8a2551c13ad75f9 的 S2.5 正式验收已确认；在 s3-initialization 独立分支建立 Spring Boot、统一响应、默认拒绝安全链与开发探针；按 S1.2 生成 14 表/19 外键、非敏感 seed 和本地 MySQL/Redis Compose；建立 Vue、Axios、主题及真实探针页面。
 - S3 选择 Java17/Boot3.5.16、MyBatis-Plus3.5.15、MySQL8.4/Redis7.4、Vite8/Node22/npm，保留冻结架构。Boot3.5 的开源支持结束风险已记录；未擅自更换大版本。生产部署与真实 OSS/SMTP、JWT 及管理员初始化在相应阶段实现。
 - 本地运行环境缺 Maven、Docker，依赖仓库 DNS 失败；仅完成静态核对，不伪造 package-lock、构建日志或联调结果。S3 验收由本地实际执行，保留用户审阅 PR 的权限，不合并 main。
+
+## 2026-12-05 · S3 技术栈修订（GPT Chat）
+
+> 我确认上一轮的修订方案。
+
+- 用户已明确确认 Java 25 LTS、Boot 4.2、前端大版本升级、MySQL 8.4/Redis 8.2 和 3307/6380 端口，以及文档同步；禁止自动合并。此前本机输出核对 Temurin 25.0.5.1、Maven 3.10.2、Node 24.14.0、npm 11.12.1、Docker 29.10.1、Compose 5.8.1，mysqld 占用 3306。
+- 更新 POM、Boot 4 Jackson/安全/测试配置、dev-only Springdoc、npm 依赖与 Compose 端口、环境变量；新增严格 JSON 测试断言。S1.1 V1.3、S1.4 V1.1、S1.5 V1.2、S3 V1.1 为新版本，旧版保存在 Git 历史；S1.3 仅更新框架引用，S1.2、S2 和 SQL 不变。
+- 公开发行记录核对；真实 Maven/npm 解析、Java 25 构建、Docker 运行和浏览器联调仍待本地。执行环境 Java 21 / Node 22，缺 Maven/Docker，依赖域名解析失败。不伪造 lock 文件或测试报告，不擅自降级，不合并 main。

@@ -8,21 +8,22 @@ S1、S2 已冻结，S2.5 最终浏览器回归已通过。当前处于 S3 工程
 
 | 涉及事项 | 正式设计稿 |
 | --- | --- |
-| 需求范围、技术选型、总体架构 | [S1.1 总体架构设计 V1.2](docs/design/Arcadia-S1.1-总体架构设计-V1.2.md) |
+| 需求范围、技术选型、总体架构 | [S1.1 总体架构设计 V1.3](docs/design/Arcadia-S1.1-总体架构设计-V1.3.md) |
 | 表结构、约束、事务与并发 | [S1.2 数据库设计 V1.3](docs/design/Arcadia-S1.2-数据库设计-V1.3.md) |
 | HTTP 请求、响应、权限与错误语义 | [S1.3 API 接口设计 V1.0](docs/design/Arcadia-S1.3-API接口设计-V1.0.md) |
-| 目录、模块依赖、类及测试组织 | [S1.4 工程结构设计 V1.0](docs/design/Arcadia-S1.4-工程结构设计-V1.0.md) |
-| 需求冻结依据、A01 修订和后续验收事项 | [S1.5 系统设计综合审查 V1.1](docs/design/Arcadia-S1.5-系统设计综合审查-V1.1.md) |
+| 目录、模块依赖、类及测试组织 | [S1.4 工程结构设计 V1.1](docs/design/Arcadia-S1.4-工程结构设计-V1.1.md) |
+| 需求冻结依据、A01 修订和后续验收事项 | [S1.5 系统设计综合审查 V1.2](docs/design/Arcadia-S1.5-系统设计综合审查-V1.2.md) |
 
-- S2.1–S2.5 冻结视觉与交互；S3 运行及验收步骤见 [S3 工程初始化](docs/design/Arcadia-S3-工程初始化-V1.0.md)。当前仅开发探针，不包含正式业务实现。
-- **S1.5 V1.1 是最终冻结文档。** S1.1–S1.4 分别约束上表所列事项，邮件重试周期与它们冲突时以 S1.5 第七章 A01 为准。新建与人工重发开始新周期时 `last_error=NULL`、`retry_count=0`，API-58 返回 `lastError=null`。人工重发前将上一周期的脱敏错误记入运维日志。每个周期最多首次领取一次和自动重试三次，完整规则见 A01。
+- S2.1–S2.5 冻结视觉与交互；S3 运行及验收步骤见 [S3 工程初始化](docs/design/Arcadia-S3-工程初始化-V1.1.md)。当前仅开发探针，不包含正式业务实现。
+- **S1.5 V1.2 是最终冻结及技术版本补充文档。** S1.1–S1.4 分别约束上表所列事项，邮件重试周期与它们冲突时以 S1.5 第七章 A01 为准。新建与人工重发开始新周期时 `last_error=NULL`、`retry_count=0`，API-58 返回 `lastError=null`。人工重发前将上一周期的脱敏错误记入运维日志。每个周期最多首次领取一次和自动重试三次，完整规则见 A01。
 - A02–A08 按 S1.5 落到后续阶段实现与验证。发现设计与实现冲突，指出文档章节、实际行为和影响。变更已冻结的需求、技术选型、数据库结构、API 或模块边界前，先说明理由和影响并取得确认。
 
 ## 技术栈与工程边界
 
-- 单仓库，B/S、前后端分离、模块化单体。`backend/` 是单 Maven 工程，使用 Java 17、Spring Boot 3、Spring MVC、Spring Security、MyBatis-Plus 和 Spring Mail。MySQL 8/InnoDB 是权威数据源，Redis 用于 JWT 撤销、限流和公共展示缓存，OSS 是用户上传文件的唯一持久化方式。
-- `frontend/` 是单 Vue 3 工程，使用 TypeScript、Vite、Vue Router、Pinia、Axios，分别提供商城和后台布局。商城用 Tailwind CSS、CSS Variables 和自定义组件，后台用 Element Plus，报表用 ECharts，均支持明暗主题。前后端遵守 `/api/v1` 契约和单 JWT 方案，服务端检查权限与资源归属。
+- 单仓库，B/S、前后端分离、模块化单体。`backend/` 是单 Maven 工程，使用 Java 25 LTS、Spring Boot 4.2.0、Spring MVC、Spring Security、MyBatis-Plus 和 Spring Mail。MySQL 8.4 LTS/InnoDB 是权威数据源，Redis 8.2 Extended 用于 JWT 撤销、限流和公共展示缓存，OSS 是用户上传文件的唯一持久化方式。
+- `frontend/` 是单 Vue 3.5 工程，使用 TypeScript 6、Vite 8、Vue Router 5、Pinia 4、Axios，分别提供商城和后台布局。商城用 Tailwind CSS、CSS Variables 和自定义组件，后台用 Element Plus，报表用 ECharts，均支持明暗主题。前后端遵守 `/api/v1` 契约和单 JWT 方案，服务端检查权限与资源归属。
 - `database/` 是建表和种子 SQL 的唯一来源，`deploy/` 放部署配置。部署采用 Linux、Docker Compose 和 Nginx，同源 HTTPS，外接 OSS 与 SMTP。`docs/design/` 存放正式设计稿。按开发阶段创建工程目录和文件，具体依赖小版本、包管理器及服务商在 S3 核对。
+- 2026-12-05 用户确认技术版本升级，按 S3 V1.1 配置 Maven/Node/npm 和依赖；开发 MySQL 3307、Redis 6380，容器内仍为 3306/6379。兼容性须经真实构建；需要退回已确认大版本时先征求用户意见。不得使用 --force 或 --legacy-peer-deps 掩盖冲突。
 - 保持 6 个业务模块、14 张业务表和 58 个 REST API 的冻结基线。沿用模拟支付、数字权益及异步邮件方案，禁止引入真实支付、实体库存、微服务、MQ、Elasticsearch 或本地上传存储。
 
 | 后端模块 | 职责 |

@@ -1,6 +1,6 @@
 # S1.1 · Arcadia 系统总体架构设计
 
-> 文档版本：V1.2（单 JWT 认证与仅 OSS 存储修订版）  
+> 文档版本：V1.3（技术版本修订版，保留 V1.2 单 JWT 与仅 OSS 决策）  
 > 所属阶段：S1 系统详细设计 · S1.1 总体架构  
 > 设计基线：S0 项目需求设计  
 > 文档用途：指导 S1.2 数据库设计、S1.3 API 接口设计、工程初始化及后续模块开发。
@@ -101,6 +101,8 @@ flowchart TB
 
 ## 三、技术栈选型
 
+2026-12-05 用户批准 S3 技术栈升级：Java 25 LTS、Spring Boot 4.2.0、MyBatis-Plus 3.5.18.1、MySQL 8.4 LTS、Redis 8.2 Extended；前端 Vue 3.5、Vite 8、TypeScript 6、Vue Router 5、Pinia 4、Axios 1、Tailwind 4、Element Plus 2、ECharts 6。确切依赖及本地版本见 S3 V1.1；实际解析、构建和联调通过后才冻结补丁及锁文件。业务范围、架构、认证方案、数据模型及 API 不变。
+
 | 层次 | 技术 | 用途 |
 | --- | --- | --- |
 | 前端框架 | Vue 3 + TypeScript | 页面与组件开发 |
@@ -111,13 +113,13 @@ flowchart TB
 | 商城 UI | Tailwind CSS、CSS Variables、自定义组件 | 个性化商城界面及明暗双主题 |
 | 管理端 UI | Element Plus | 表格、表单、弹窗等管理组件 |
 | 数据可视化 | ECharts | 销售报表与运营图表 |
-| 后端语言 | Java 17 | 业务服务开发 |
-| 后端框架 | Spring Boot 3 | 应用启动、自动配置及 Web 服务 |
+| 后端语言 | Java 25 LTS | 业务服务开发 |
+| 后端框架 | Spring Boot 4.2 | 应用启动、自动配置及 Web 服务 |
 | Web 框架 | Spring MVC | RESTful API |
 | 安全框架 | Spring Security、JWT、BCrypt | 单 JWT 认证、权限校验、密码哈希 |
 | 数据访问 | MyBatis-Plus | 数据库访问与常规 CRUD |
-| 关系数据库 | MySQL 8 / InnoDB | 业务持久化与事务管理 |
-| 内存数据存储 | Redis | JWT 撤销记录、限流与业务缓存 |
+| 关系数据库 | MySQL 8.4 LTS / InnoDB | 业务持久化与事务管理 |
+| 内存数据存储 | Redis 8.2 Extended | JWT 撤销记录、限流与业务缓存 |
 | 文件存储 | OSS 对象存储 | 游戏图片及头像资源 |
 | 邮件服务 | Spring Mail / SMTP | 购买与权益交付确认邮件 |
 | 构建管理 | Maven | 后端依赖与构建 |

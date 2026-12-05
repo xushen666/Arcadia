@@ -2,12 +2,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { addWishlist } from '../../api/library'
+import { useAuthStore } from '../../stores/auth'
+import { useRouter } from 'vue-router'
+import { showNotice } from '../../utils/notify'
 import { fetchGame } from '../../api/catalog'
 import { describeRequestError } from '../../api/request'
 import type { GameDetail } from '../../types/catalog'
 import CatalogArt from '../../components/store/CatalogArt.vue'
 import PriceDisplay from '../../components/store/PriceDisplay.vue'
 const route = useRoute(), game = ref<GameDetail | null>(null)
+const auth=useAuthStore(), router=useRouter(), wishBusy=ref(false), wishError=ref('')
+async function collect(){ if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer)return;const token=auth.token;wishBusy.value=true;wishError.value='';try{await addWishlist(game.value.id);if(token===auth.token)showNotice('已加入愿望单','success')}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
 const selected = ref(0), loading = ref(false), error = ref('')
 const previewDialog = ref<HTMLDialogElement | null>(null)
 const previewTrigger = ref<HTMLButtonElement | null>(null)
@@ -45,7 +51,7 @@ watch(() => route.params.gameId, load, { immediate: true })
         <p v-if="game.promotion" class="muted">{{ game.promotion.name }} · {{ new Date(game.promotion.endAt).toLocaleString() }} 截止</p>
         <button class="btn full" disabled>{{ game.currentPrice === '0.00' ? '免费领取' : '立即购买' }}（待 S4.4）</button>
         <button class="btn secondary full" disabled>加入购物车（待 S4.4）</button>
-        <button class="btn ghost full" disabled>加入愿望单（待 S4.3）</button>
+        <button v-if="!auth.isAdmin" class="btn ghost full" :disabled="wishBusy" @click="collect">加入愿望单</button><p v-if="wishError" class="field-message">{{wishError}}</p>
         <div class="facts">
           <div class="fact"><span>开发商</span><span>{{ game.developer || '未提供' }}</span></div>
           <div class="fact"><span>发行商</span><span>{{ game.publisher || '未提供' }}</span></div>

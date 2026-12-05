@@ -7,6 +7,9 @@ import NotFoundView from '../views/error/NotFoundView.vue'
 import HomeView from '../views/store/HomeView.vue'
 import BrowseView from '../views/store/BrowseView.vue'
 import GameDetailView from '../views/store/GameDetailView.vue'
+import LibraryView from '../views/store/LibraryView.vue'
+import LibraryDetailView from '../views/store/LibraryDetailView.vue'
+import WishlistView from '../views/store/WishlistView.vue'
 import ProfileView from '../views/store/ProfileView.vue'
 
 export const storeRoutes: RouteRecordRaw = {
@@ -46,18 +49,18 @@ export const storeRoutes: RouteRecordRaw = {
     },
     {
       path: 'library',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '我的游戏库', stage: 'S4.3 · 游戏收藏' },
+      component: LibraryView,
+      meta: { access: 'PLAYER', title: '我的游戏库' },
     },
     {
       path: 'library/:gameId',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '已购游戏详情', stage: 'S4.3 · 游戏收藏' },
+      component: LibraryDetailView,
+      meta: { access: 'PLAYER', title: '已购游戏详情' },
     },
     {
       path: 'wishlist',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '愿望单', stage: 'S4.3 · 游戏收藏' },
+      component: WishlistView,
+      meta: { access: 'PLAYER', title: '愿望单' },
     },
     { path: 'profile', component: ProfileView, meta: { access: 'AUTH', title: '个人资料' } },
     { path: '403', component: ForbiddenView, meta: { access: 'PUBLIC', title: '没有访问权限' } },

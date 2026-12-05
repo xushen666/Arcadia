@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 
 // AI 辅助生成（S3/S4.1）：错误码字典严格遵循 S1.3 第十一章。
 public enum ErrorCode {
+    GAME_UNAVAILABLE(HttpStatus.CONFLICT,"游戏不可购买"),
+    GAME_ALREADY_OWNED(HttpStatus.CONFLICT,"已拥有该游戏"),
     INVALID_TERM(HttpStatus.BAD_REQUEST, "分类项无效"),
     GAME_NOT_FOUND(HttpStatus.NOT_FOUND, "游戏不存在"),
     TERM_NOT_FOUND(HttpStatus.NOT_FOUND, "分类项不存在"),

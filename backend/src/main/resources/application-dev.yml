@@ -1,0 +1,7 @@
+# AI 辅助生成（S3）：开发服务仅监听本机。
+server:
+  address: 127.0.0.1
+spring:
+  datasource:
+    url: ${ARCADIA_DB_URL:jdbc:mysql://127.0.0.1:3306/arcadia?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${ARCADIA_DB_USER:arcadia}

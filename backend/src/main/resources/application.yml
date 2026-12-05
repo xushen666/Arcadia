@@ -1,0 +1,70 @@
+# AI 辅助生成（S3）。默认不开放开发探针，无默认生产口令。
+spring:
+  application:
+    name: arcadia
+  datasource:
+    url: ${ARCADIA_DB_URL}
+    username: ${ARCADIA_DB_USER}
+    password: ${ARCADIA_DB_PASSWORD}
+    hikari:
+      connection-timeout: 5000
+      maximum-pool-size: 10
+  data:
+    redis:
+      host: ${ARCADIA_REDIS_HOST:127.0.0.1}
+      port: ${ARCADIA_REDIS_PORT:6379}
+      password: ${ARCADIA_REDIS_PASSWORD}
+      timeout: 3s
+      connect-timeout: 3s
+  sql:
+    init:
+      mode: never
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: always
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  mail:
+    host: ${ARCADIA_SMTP_HOST:}
+    port: ${ARCADIA_SMTP_PORT:587}
+    username: ${ARCADIA_SMTP_USERNAME:}
+    password: ${ARCADIA_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+server:
+  port: 8080
+  forward-headers-strategy: none
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:/mapper/**/*.xml
+  global-config:
+    db-config:
+      id-type: auto
+logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId:-}]"
+# 仅配置入口；S4 User/Catalog/Notification 实现时接入真实服务。
+arcadia:
+  jwt:
+    secret: ${ARCADIA_JWT_SECRET:}
+    issuer: arcadia
+    audience: arcadia-web
+    expires-in: 3600
+  oss:
+    endpoint: ${ARCADIA_OSS_ENDPOINT:}
+    bucket: ${ARCADIA_OSS_BUCKET:}
+    access-key-id: ${ARCADIA_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ARCADIA_OSS_ACCESS_KEY_SECRET:}
+    prefix: ${ARCADIA_OSS_PREFIX:}

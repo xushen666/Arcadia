@@ -23,6 +23,7 @@ public class GamePriceServiceImpl implements GamePriceService {
         if(game==null)throw error(ErrorCode.GAME_NOT_FOUND);
         return game;
     }
+    @Override @Transactional(propagation=Propagation.MANDATORY) public Game lockGameOrNull(long gameId){return games.lock(gameId);}
     @Override public Promotion active(Game game,LocalDateTime now){
         if(game.getStatus()!=GameStatus.ON_SALE.code())return null;
         return promotions.selectOne(new LambdaQueryWrapper<Promotion>()

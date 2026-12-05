@@ -15,6 +15,8 @@ import org.springframework.context.annotation.Configuration;
         "com.arcadia.user.mapper",
         "com.arcadia.catalog.mapper",
         "com.arcadia.library.mapper",
+        "com.arcadia.trade.mapper",
+        "com.arcadia.notification.mapper",
         "com.arcadia.operation.mapper",
         "com.arcadia.infrastructure.storage"
     },

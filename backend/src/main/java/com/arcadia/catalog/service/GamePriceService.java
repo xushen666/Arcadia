@@ -6,6 +6,7 @@ import java.util.List;
 // AI 辅助生成（S4.2）：后续交易只可在自己的事务中使用权威锁定读。
 public interface GamePriceService {
     Game lockGame(long gameId);
+    Game lockGameOrNull(long gameId);
     Promotion active(Game game, LocalDateTime now);
     BigDecimal current(Game game, Promotion promotion);
     int discount(BigDecimal original, BigDecimal current);

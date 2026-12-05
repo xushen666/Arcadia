@@ -17,4 +17,6 @@ public class ActivityLogServiceImpl implements ActivityLogService {
             throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);}
         catch(DataAccessException e){log.warn("VIEW insert failed gameId={} type={}",gameId,e.getClass().getSimpleName());throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);}
     }
+    @Override @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void recordPurchase(long userId,long gameId,long orderItemId,java.time.LocalDateTime at){if(mapper.insertPurchase(userId,gameId,orderItemId,at)!=1)throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);}
 }

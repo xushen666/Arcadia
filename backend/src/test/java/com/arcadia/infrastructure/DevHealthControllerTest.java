@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -68,6 +69,21 @@ class DevHealthControllerTest {
     }
 
     record Example(int value) {}
+
+    // AI 辅助生成（S4.1）：校验 ID/金额使用的 String 和数组元素类型。
+    @Test
+    void strictJsonRequiresTextTokensForStringsAndListElements() {
+        assertEquals(new TextExample("19.00", List.of("123")),
+            mapper.readValue("{\"value\":\"19.00\",\"values\":[\"123\"]}", TextExample.class));
+        for (String token : List.of("123", "19.00", "true")) {
+            assertThrows(JacksonException.class,
+                () -> mapper.readValue("{\"value\":" + token + ",\"values\":[\"123\"]}", TextExample.class));
+            assertThrows(JacksonException.class,
+                () -> mapper.readValue("{\"value\":\"19.00\",\"values\":[" + token + "]}", TextExample.class));
+        }
+    }
+
+    record TextExample(String value, List<String> values) {}
 
     @Test
     void strictJsonRejectsNumericEnums() {

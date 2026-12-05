@@ -59,9 +59,9 @@ async function change(game: AdminGameCard, target: 'ON_SALE' | 'OFF_SALE' | 'ARC
       <ElTableColumn label="推荐" prop="featuredSort" min-width="75" />
       <ElTableColumn label="操作" min-width="250"><template #default="{ row }">
         <div class="table-actions"><RouterLink :to="'/admin/games/' + row.id + '/edit'">{{ row.status === 'ARCHIVED' ? '查看' : '编辑' }}</RouterLink>
-          <ElButton v-if="row.status === 'DRAFT' || row.status === 'OFF_SALE'" link :disabled="busy" @click="change(row, 'ON_SALE')">上架</ElButton>
-          <ElButton v-if="row.status === 'ON_SALE'" link :disabled="busy" @click="change(row, 'OFF_SALE')">下架</ElButton>
-          <ElButton v-if="row.status === 'DRAFT' || row.status === 'OFF_SALE'" link type="danger" :disabled="busy" @click="change(row, 'ARCHIVED')">归档</ElButton></div>
+          <ElButton v-if="row.status === 'DRAFT' || row.status === 'OFF_SALE'" link :disabled="busy" @click="change(row as AdminGameCard, 'ON_SALE')">上架</ElButton>
+          <ElButton v-if="row.status === 'ON_SALE'" link :disabled="busy" @click="change(row as AdminGameCard, 'OFF_SALE')">下架</ElButton>
+          <ElButton v-if="row.status === 'DRAFT' || row.status === 'OFF_SALE'" link type="danger" :disabled="busy" @click="change(row as AdminGameCard, 'ARCHIVED')">归档</ElButton></div>
       </template></ElTableColumn>
     </ElTable>
   </div>

@@ -14,29 +14,26 @@ import static com.arcadia.catalog.service.impl.CatalogRules.*;
 import static com.arcadia.common.web.ApiParamSupport.toInstant;
 import com.arcadia.trade.service.*;
 import com.arcadia.trade.mapper.*;
-import com.arcadia.catalog.service.*;
-import com.arcadia.catalog.entity.Game;
-import com.arcadia.catalog.enums.GameStatus;
+import com.arcadia.catalog.service.GamePriceService;
 import com.arcadia.library.service.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.arcadia.catalog.mapper.GameMapper;
-import com.arcadia.user.mapper.UserMapper;
+import com.arcadia.user.service.UserService;
 import com.arcadia.notification.service.EmailTaskService;
 @Service public class OrderQueryServiceImpl implements OrderQueryService{
     private final OrderMapper orders;private final OrderItemMapper items;private final PaymentMapper payments;
-    private final GameMapper games;private final LibraryService library;private final UserMapper users;private final EmailTaskService email;
-    public OrderQueryServiceImpl(OrderMapper orders,OrderItemMapper items,PaymentMapper payments,GameMapper games,LibraryService library,UserMapper users,EmailTaskService email){this.orders=orders;this.items=items;this.payments=payments;this.games=games;this.library=library;this.users=users;this.email=email;}
+    private final GamePriceService prices;private final LibraryService library;private final UserService users;private final EmailTaskService email;
+    public OrderQueryServiceImpl(OrderMapper orders,OrderItemMapper items,PaymentMapper payments,GamePriceService prices,LibraryService library,UserService users,EmailTaskService email){this.orders=orders;this.items=items;this.payments=payments;this.prices=prices;this.library=library;this.users=users;this.email=email;}
     private Order require(String no,Long uid){Order o=orders.byNo(no);if(o==null||(uid!=null&&!uid.equals(o.getUserId())))throw error(ErrorCode.ORDER_NOT_FOUND);return o;}
     private boolean payable(Order o,List<OrderItem> lines){
         if(o.getStatus()!=0||!now().isBefore(o.getExpiresAt()))return false;
-        for(OrderItem line:lines){Game g=games.selectById(line.getGameId());if(g==null||g.getStatus()!=GameStatus.ON_SALE.code()||library.owned(o.getUserId(),line.getGameId()))return false;}return true;
+        for(OrderItem line:lines){if(!prices.isOnSale(line.getGameId())||library.owned(o.getUserId(),line.getGameId()))return false;}return true;
     }
     private OrderSummaryVO summary(Order o,List<OrderItem> lines){return new OrderSummaryVO(o.getOrderNo(),OrderStatus.fromCode(o.getStatus()),money(o.getTotalAmount()),lines.size(),toInstant(o.getCreatedAt()),toInstant(o.getExpiresAt()),toInstant(o.getCompletedAt()),toInstant(o.getCancelledAt()),payable(o,lines));}
     private PaymentViewVO payment(Payment p){return p==null?null:new PaymentViewVO(p.getPaymentNo(),PaymentMethod.fromCode(p.getPaymentMethod()),money(p.getAmount()),toInstant(p.getPaidAt()));}
-    private CustomerBriefVO customer(long uid){var u=users.selectById(uid);if(u==null)throw error(ErrorCode.SERVICE_UNAVAILABLE);return new CustomerBriefVO(u.getId().toString(),u.getUsername(),u.getNickname());}
+    private CustomerBriefVO customer(long uid){var u=users.getCustomerBrief(uid);if(u==null)throw error(ErrorCode.SERVICE_UNAVAILABLE);return new CustomerBriefVO(u.id().toString(),u.username(),u.nickname());}
     @Override public OrderDetailVO view(Order o){
         var lines=items.lines(o.getId());var s=summary(o,lines);
         var vo=lines.stream().map(l->new OrderLineVO(l.getGameId().toString(),l.getGameName(),money(l.getOriginalPrice()),money(l.getFinalPrice()),money(l.getOriginalPrice().subtract(l.getFinalPrice())))).toList();

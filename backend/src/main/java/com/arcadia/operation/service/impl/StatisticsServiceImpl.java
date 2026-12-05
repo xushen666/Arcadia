@@ -1,6 +1,7 @@
 package com.arcadia.operation.service.impl;
 // AI 辅助生成（S4.6）：只读业务统计及日志查询，不增加统计表。
 import com.arcadia.operation.dto.*;import com.arcadia.operation.vo.*;import com.arcadia.operation.mapper.StatisticsMapper;
+import com.arcadia.operation.service.StatisticsService;
 import com.arcadia.common.exception.*;
 import java.math.BigDecimal;import java.time.*;import java.util.*;
 import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;

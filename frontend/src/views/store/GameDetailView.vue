@@ -6,6 +6,7 @@ import { addCart } from '../../api/trade'
 import { useGameStates } from '../../composables/useGameStates'
 import { addWishlist,removeWishlist } from '../../api/library'
 import { useAuthStore } from '../../stores/auth'
+import { useCartStore } from '../../stores/cart'
 import { useRouter } from 'vue-router'
 import { showNotice } from '../../utils/notify'
 import { fetchGame } from '../../api/catalog'
@@ -15,9 +16,10 @@ import CatalogArt from '../../components/store/CatalogArt.vue'
 import PriceDisplay from '../../components/store/PriceDisplay.vue'
 const route = useRoute(), game = ref<GameDetail | null>(null)
 const auth=useAuthStore(), router=useRouter(), wishBusy=ref(false), wishError=ref('')
+const cartStore = useCartStore()
 const {states,error:stateError,loading:stateLoading,refresh}=useGameStates(computed(()=>game.value?[game.value.id]:[]))
 const state=computed(()=>game.value?states.value[game.value.id]:undefined)
-async function purchase(cart:boolean){if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer||state.value?.owned)return;if(!cart){await router.push({path:'/checkout',query:{gameIds:game.value.id}});return}const token=auth.token;wishBusy.value=true;wishError.value='';try{await addCart(game.value.id);if(token===auth.token){showNotice('已加入购物车','success');await refresh()}}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
+async function purchase(cart:boolean){if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer||state.value?.owned)return;if(!cart){await router.push({path:'/checkout',query:{gameIds:game.value.id}});return}const token=auth.token;wishBusy.value=true;wishError.value='';try{await addCart(game.value.id);if(token===auth.token){cartStore.refresh();showNotice('已加入购物车','success');await refresh()}}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
 async function collect(){ if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer)return;const token=auth.token;wishBusy.value=true;wishError.value='';try{if(state.value?.wishlisted)await removeWishlist(game.value.id);else await addWishlist(game.value.id);if(token===auth.token){showNotice('愿望单已更新','success');await refresh()}}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
 const selected = ref(0), loading = ref(false), error = ref(''), preview = ref(false)
 let sequence = 0

@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useGameStates } from '../../composables/useGameStates'
 import { fetchHome } from '../../api/catalog'
 import { describeRequestError } from '../../api/request'
 import type { HomeResult } from '../../types/catalog'
@@ -9,6 +10,7 @@ import GameCard from '../../components/store/GameCard.vue'
 import CatalogArt from '../../components/store/CatalogArt.vue'
 import PriceDisplay from '../../components/store/PriceDisplay.vue'
 const home = ref<HomeResult | null>(null)
+const {states}=useGameStates(computed(()=>home.value?[...home.value.featured,...home.value.popular,...home.value.discounted,...home.value.newReleases].map(g=>g.id):[]))
 const selected = ref(0)
 const featured = computed(() => home.value?.featured[selected.value])
 const sections = computed(() => home.value ? [
@@ -49,7 +51,7 @@ onMounted(load)
     <section v-else class="panel"><p class="eyebrow">ARCADIA</p><h1>Discover Worlds Beyond.</h1><p class="muted">探索不止一个世界。</p><RouterLink class="btn secondary" to="/browse">浏览游戏</RouterLink></section>
     <section v-for="section in sections" :key="section.title" class="section">
       <div class="section-head"><h2>{{ section.title }}</h2><RouterLink class="textlink" :to="{ path: '/browse', query: section.query }">查看更多 →</RouterLink></div>
-      <div v-if="section.items.length" class="card-grid"><GameCard v-for="game in section.items" :key="game.id" :game="game" /></div>
+      <div v-if="section.items.length" class="card-grid"><GameCard v-for="game in section.items" :key="game.id" :game="game" :state="states[game.id]" /></div>
       <div v-else class="empty muted">暂无{{ section.title }}</div>
     </section>
   </template>

@@ -6,6 +6,12 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     GAME_UNAVAILABLE(HttpStatus.CONFLICT,"游戏不可购买"),
     GAME_ALREADY_OWNED(HttpStatus.CONFLICT,"已拥有该游戏"),
+    ORDER_NOT_FOUND(HttpStatus.NOT_FOUND,"订单不存在"),
+    ORDER_EXPIRED(HttpStatus.CONFLICT,"订单已超时"),
+    ORDER_STATE_CONFLICT(HttpStatus.CONFLICT,"订单状态冲突"),
+    IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT,"同一幂等键的内容不同"),
+    PRICE_CHANGED(HttpStatus.CONFLICT,"商品价格已变化，请重新确认"),
+    PAYMENT_FAILED(HttpStatus.UNPROCESSABLE_ENTITY,"模拟支付失败"),
     INVALID_TERM(HttpStatus.BAD_REQUEST, "分类项无效"),
     GAME_NOT_FOUND(HttpStatus.NOT_FOUND, "游戏不存在"),
     TERM_NOT_FOUND(HttpStatus.NOT_FOUND, "分类项不存在"),

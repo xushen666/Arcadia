@@ -6,11 +6,17 @@ import BrandLogo from '../components/common/BrandLogo.vue'
 import ThemeToggle from '../components/common/ThemeToggle.vue'
 import { describeRequestError } from '../api/request'
 import { useAuthStore } from '../stores/auth'
+import { useCartStore } from '../stores/cart'
 import { showNotice } from '../utils/notify'
 
 const auth = useAuthStore()
+const cart = useCartStore()
 const route = useRoute()
 const router = useRouter()
+
+watch(() => [auth.isPlayer, auth.token, route.path] as const, ([isPlayer, , path]) => {
+  if (isPlayer && path !== '/cart') cart.refresh()
+}, { immediate: true })
 
 const menuOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
@@ -130,7 +136,7 @@ async function handleLogout() {
           v-if="!auth.isAdmin"
           to="/cart"
           class="iconbtn"
-          aria-label="购物车"
+          :aria-label="cart.count === undefined ? '购物车' : `购物车，${cart.count} 件可购买商品`"
         >
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="9" cy="20" r="1.5" />
@@ -138,6 +144,7 @@ async function handleLogout() {
             <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6" />
           </svg>
           <span class="mobile-hide">购物车</span>
+          <span v-if="cart.count !== undefined" aria-hidden="true">{{ cart.count }}</span>
         </RouterLink>
 
         <div ref="menuRef" class="menu-anchor" @keydown.esc="closeMenuAndRestoreFocus">

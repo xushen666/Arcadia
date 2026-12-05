@@ -1,7 +1,6 @@
 // AI 辅助生成（S4.1）：商城及个人中心路由表（S1.4 §6.1 / S2.2 §4.1）。
 import type { RouteRecordRaw } from 'vue-router'
 import StoreLayout from '../layouts/StoreLayout.vue'
-import PendingStageView from '../views/common/PendingStageView.vue'
 import ForbiddenView from '../views/error/ForbiddenView.vue'
 import NotFoundView from '../views/error/NotFoundView.vue'
 import HomeView from '../views/store/HomeView.vue'
@@ -10,6 +9,10 @@ import GameDetailView from '../views/store/GameDetailView.vue'
 import LibraryView from '../views/store/LibraryView.vue'
 import LibraryDetailView from '../views/store/LibraryDetailView.vue'
 import WishlistView from '../views/store/WishlistView.vue'
+import CartView from '../views/store/CartView.vue'
+import CheckoutView from '../views/store/CheckoutView.vue'
+import OrdersView from '../views/store/OrdersView.vue'
+import OrderDetailView from '../views/store/OrderDetailView.vue'
 import ProfileView from '../views/store/ProfileView.vue'
 
 export const storeRoutes: RouteRecordRaw = {
@@ -29,23 +32,23 @@ export const storeRoutes: RouteRecordRaw = {
     },
     {
       path: 'cart',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '我的购物车', stage: 'S4.4 · 交易中心' },
+      component: CartView,
+      meta: { access: 'PLAYER', title: '我的购物车' },
     },
     {
       path: 'checkout',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '确认订单', stage: 'S4.4 · 交易中心' },
+      component: CheckoutView,
+      meta: { access: 'PLAYER', title: '确认订单' },
     },
     {
       path: 'orders',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '我的订单', stage: 'S4.4 · 交易中心' },
+      component: OrdersView,
+      meta: { access: 'PLAYER', title: '我的订单' },
     },
     {
       path: 'orders/:orderNo',
-      component: PendingStageView,
-      meta: { access: 'PLAYER', title: '订单详情', stage: 'S4.4 · 交易中心' },
+      component: OrderDetailView,
+      meta: { access: 'PLAYER', title: '订单详情' },
     },
     {
       path: 'library',

@@ -29,4 +29,5 @@ public final class RedisKey {
     public static String homeCache() {
         return "arcadia:cache:home";
     }
+    public static String orderLimit(long userId){return "arcadia:trade:order-limit:"+userId;}
 }

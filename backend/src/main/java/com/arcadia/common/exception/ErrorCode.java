@@ -4,6 +4,21 @@ import org.springframework.http.HttpStatus;
 
 // AI 辅助生成（S3/S4.1）：错误码字典严格遵循 S1.3 第十一章。
 public enum ErrorCode {
+    INVALID_TERM(HttpStatus.BAD_REQUEST, "分类项无效"),
+    GAME_NOT_FOUND(HttpStatus.NOT_FOUND, "游戏不存在"),
+    TERM_NOT_FOUND(HttpStatus.NOT_FOUND, "分类项不存在"),
+    PROMOTION_NOT_FOUND(HttpStatus.NOT_FOUND, "促销不存在"),
+    MEDIA_NOT_FOUND(HttpStatus.NOT_FOUND, "媒体不存在"),
+    GAME_STATE_CONFLICT(HttpStatus.CONFLICT, "商品状态禁止操作"),
+    GAME_INFORMATION_INCOMPLETE(HttpStatus.CONFLICT, "商品信息不完整"),
+    REQUIRED_MEDIA_MISSING(HttpStatus.CONFLICT, "缺少必要封面"),
+    TERM_IN_USE(HttpStatus.CONFLICT, "分类项仍被引用"),
+    TERM_NAME_EXISTS(HttpStatus.CONFLICT, "同类型分类项名称已存在"),
+    PROMOTION_PRICE_INVALID(HttpStatus.CONFLICT, "促销价格不合法"),
+    PROMOTION_OVERLAP(HttpStatus.CONFLICT, "启用促销时间重叠"),
+    PROMOTION_STATE_CONFLICT(HttpStatus.CONFLICT, "促销状态禁止操作"),
+    MEDIA_POSITION_CONFLICT(HttpStatus.CONFLICT, "媒体位置冲突"),
+    MEDIA_SET_CHANGED(HttpStatus.CONFLICT, "截图集合已变化"),
     INVALID_PARAMETER(HttpStatus.BAD_REQUEST, "请求参数无效"),
     INVALID_IMAGE(HttpStatus.BAD_REQUEST, "图片无法解码或尺寸超限"),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "账号或密码不正确"),

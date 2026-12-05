@@ -1,0 +1,37 @@
+/* AI 辅助生成（S3）：沿用 S2.3 冻结色板及 S2.4 浅色错误标签。 */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f7f8;
+  --header: #ffffff;
+  --surface: #ffffff;
+  --raised: #eeeff2;
+  --hover: #e5e7eb;
+  --text: #15171d;
+  --muted: #626875;
+  --line: #dedfe5;
+  --primary: #285bd4;
+  --link: #2454c3;
+  --green: #16663d;
+  --discount: #165b35;
+  --disc-bg: #dfefe5;
+  --error-text: #a12436;
+  --error-bg: #f9e4e7;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111215;
+  --header: #16171b;
+  --surface: #1b1d22;
+  --raised: #24272d;
+  --hover: #2b2e35;
+  --text: #f4f4f5;
+  --muted: #a8adb8;
+  --line: #30333b;
+  --primary: #3767d8;
+  --link: #9cb7ff;
+  --green: #8bd4ac;
+  --discount: #a3e6bd;
+  --disc-bg: #223c2e;
+  --error-text: #e15b64;
+  --error-bg: #77272d22;
+}

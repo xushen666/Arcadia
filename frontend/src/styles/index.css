@@ -1,0 +1,32 @@
+/* AI 辅助生成（S3）：仅初始化实际用到的样式，不把全部原型 CSS 照搬到正式工程。 */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./theme.css";
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 Inter, "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+button, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.site-wrap { max-width: 1392px; padding: 0 40px; margin: auto; }
+.site-header { background: var(--header); border-bottom: 1px solid var(--line); }
+.header-content { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 21px; letter-spacing: 2.6px; font-weight: 750; }
+.brand svg { width: 29px; height: 29px; flex-shrink: 0; }
+.theme-control { display: flex; align-items: center; gap: 8px; }
+.theme-control select { color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+.main-content { min-height: calc(100vh - 142px); padding-top: 48px; padding-bottom: 48px; }
+.intro { margin-bottom: 36px; }
+.eyebrow { font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+h1 { font-size: clamp(30px, 4vw, 46px); font-weight: 650; line-height: 1.22; letter-spacing: -1.4px; margin: 12px 0; }
+h2 { font-size: 24px; font-weight: 620; margin-bottom: 8px; }
+.health-panel { max-width: 900px; border: 1px solid var(--line); border-radius: 10px; padding: 23px; background: var(--surface); display: grid; gap: 24px; }
+.status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.service { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); background: var(--raised); border-radius: 7px; padding: 14px; gap: 8px; }
+.muted { color: var(--muted); }
+.request-id { overflow-wrap: anywhere; }
+.site-footer { background: var(--header); border-top: 1px solid var(--line); color: var(--muted); padding: 24px 0; }
+.back-link { color: var(--link); text-decoration: underline; }
+@media (max-width: 1100px) { .site-wrap { padding-left: 28px; padding-right: 28px; } }
+@media (max-width: 760px) {
+  .site-wrap { padding-left: 18px; padding-right: 18px; }
+  .brand { font-size: 17px; letter-spacing: 1.6px; }
+  .status-grid { grid-template-columns: 1fr; }
+}

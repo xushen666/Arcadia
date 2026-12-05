@@ -8,14 +8,16 @@ import type { GameDetail } from '../../types/catalog'
 import CatalogArt from '../../components/store/CatalogArt.vue'
 import PriceDisplay from '../../components/store/PriceDisplay.vue'
 const route = useRoute(), game = ref<GameDetail | null>(null)
-const selected = ref(0), loading = ref(false), error = ref(''), preview = ref(false)
+const selected = ref(0), loading = ref(false), error = ref('')
+const previewDialog = ref<HTMLDialogElement | null>(null)
+const previewTrigger = ref<HTMLButtonElement | null>(null)
 let sequence = 0
 const gallery = computed(() => {
   if (!game.value) return []
   return [game.value.heroUrl || game.value.coverUrl, ...game.value.screenshots.map(m => m.url)].filter((x): x is string => Boolean(x))
 })
 async function load() {
-  const current = ++sequence; loading.value = true; error.value = ''; game.value = null; selected.value = 0; preview.value = false
+  const current = ++sequence; loading.value = true; error.value = ''; game.value = null; selected.value = 0
   try { const value = await fetchGame(String(route.params.gameId)); if (current === sequence) game.value = value }
   catch (e) { if (current === sequence) error.value = describeRequestError(e) }
   finally { if (current === sequence) loading.value = false }
@@ -30,7 +32,7 @@ watch(() => route.params.gameId, load, { immediate: true })
     <h1 class="layout-title">{{ game.name }}</h1>
     <div class="detail-grid">
       <section>
-        <button class="media-launch" :disabled="!gallery.length" aria-label="查看大图" @click="preview = true"><CatalogArt class="media" :url="gallery[selected]" :alt="game.name" /></button>
+        <button ref="previewTrigger" class="media-launch" :disabled="!gallery.length" aria-label="查看大图" @click="previewDialog?.showModal()"><CatalogArt class="media" :url="gallery[selected]" :alt="game.name" /></button>
         <div class="media-thumbs"><button v-for="(url, i) in gallery" :key="i" :aria-label="'媒体 ' + (i + 1)" :aria-pressed="i === selected" @click="selected = i"><CatalogArt :url="url" :alt="game.name" /></button></div>
         <div class="detail-body"><h2>关于这款游戏</h2><p>{{ game.shortDescription || '暂无简介' }}</p><p v-if="game.description">{{ game.description }}</p>
           <div class="toolbar"><RouterLink v-for="term in game.categories" :key="term.id" class="pill" :to="{ path: '/browse', query: { categoryIds: term.id } }">{{ term.name }}</RouterLink><RouterLink v-for="term in game.tags" :key="term.id" class="pill" :to="{ path: '/browse', query: { tagIds: term.id } }">{{ term.name }}</RouterLink></div>
@@ -53,8 +55,8 @@ watch(() => route.params.gameId, load, { immediate: true })
         </div>
       </aside>
     </div>
-    <div v-if="preview" class="catalog-lightbox" role="dialog" aria-modal="true" aria-label="媒体预览" @click.self="preview = false" @keydown.esc="preview = false">
-      <button class="btn secondary" autofocus @click="preview = false">关闭</button><CatalogArt class="media" :url="gallery[selected]" :alt="game.name" />
-    </div>
+    <dialog ref="previewDialog" class="catalog-lightbox" aria-label="媒体预览" @click.self="previewDialog?.close()" @close="previewTrigger?.focus()">
+      <button class="btn secondary" autofocus @click="previewDialog?.close()">关闭</button><CatalogArt class="media" :url="gallery[selected]" :alt="game.name" />
+    </dialog>
   </template>
 </template>

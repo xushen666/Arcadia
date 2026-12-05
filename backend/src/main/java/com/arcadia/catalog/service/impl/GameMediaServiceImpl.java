@@ -12,9 +12,13 @@ import com.arcadia.infrastructure.storage.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import static com.arcadia.catalog.service.impl.CatalogRules.*;
@@ -37,37 +41,52 @@ public class GameMediaServiceImpl implements GameMediaService {
         String key=storage.generateGameMediaKey(gameId,type.name().toLowerCase(Locale.ROOT),image.extension());
         storage.upload(key,image.bytes(),image.contentType());return key;
     }
+    // AI 辅助修订（S4.7）：提交阶段报错后也可能执行回滚，只有提交前失败且确认回滚时才立即补偿。
+    private <T> T registerUpload(String key, String context, TransactionCallback<T> register) {
+        AtomicBoolean rolledBack = new AtomicBoolean();
+        try {
+            return tx.execute(status -> {
+                try {
+                    return register.doInTransaction(status);
+                } catch (RuntimeException failure) {
+                    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        @Override
+                        public void afterCompletion(int completionStatus) {
+                            rolledBack.set(completionStatus == STATUS_ROLLED_BACK);
+                        }
+                    });
+                    throw failure;
+                }
+            });
+        } catch (RuntimeException failure) {
+            cleanup.compensateFailedUpload(key, !rolledBack.get(), context);
+            throw failure;
+        }
+    }
     @Override public MediaVO create(long gameId,MediaType type,int sortOrder,MultipartFile file){
         if(type==null||sortOrder<0||(type!=MediaType.SCREENSHOT&&sortOrder!=0))throw error(ErrorCode.INVALID_PARAMETER);
         mutable(games.selectById(gameId));
         String key=upload(gameId,type,file);
-        try{
-            return tx.execute(s->{
-                mutable(price.lockGame(gameId));
-                if(media.selectCount(new LambdaQueryWrapper<GameMedia>().eq(GameMedia::getGameId,gameId).eq(GameMedia::getMediaType,type.code()).eq(GameMedia::getSortOrder,sortOrder))>0)
-                    throw error(ErrorCode.MEDIA_POSITION_CONFLICT);
-                GameMedia m=new GameMedia();m.setGameId(gameId);m.setMediaType(type.code());m.setObjectKey(key);m.setSortOrder(sortOrder);m.setCreatedAt(now());
-                try{media.insert(m);}catch(DuplicateKeyException e){throw error(ErrorCode.MEDIA_POSITION_CONFLICT);}
-                MediaVO result=view(m);if(result.url()==null)throw error(ErrorCode.STORAGE_UNAVAILABLE);
-                touch(gameId);return result;
-            });
-        }catch(BusinessException e){cleanup.compensateFailedUpload(key,false,"MEDIA_CREATE");throw e;}
-        catch(RuntimeException e){cleanup.compensateFailedUpload(key,true,"MEDIA_CREATE");throw e;}
+        return registerUpload(key,"MEDIA_CREATE",s->{
+            mutable(price.lockGame(gameId));
+            if(media.selectCount(new LambdaQueryWrapper<GameMedia>().eq(GameMedia::getGameId,gameId).eq(GameMedia::getMediaType,type.code()).eq(GameMedia::getSortOrder,sortOrder))>0)
+                throw error(ErrorCode.MEDIA_POSITION_CONFLICT);
+            GameMedia m=new GameMedia();m.setGameId(gameId);m.setMediaType(type.code());m.setObjectKey(key);m.setSortOrder(sortOrder);m.setCreatedAt(now());
+            try{media.insert(m);}catch(DuplicateKeyException e){throw error(ErrorCode.MEDIA_POSITION_CONFLICT);}
+            MediaVO result=view(m);if(result.url()==null)throw error(ErrorCode.STORAGE_UNAVAILABLE);
+            touch(gameId);return result;
+        });
     }
     private record Replaced(MediaVO media,String previousKey){}
     @Override public MediaVO replace(long gameId,long mediaId,MultipartFile file){
         mutable(games.selectById(gameId));GameMedia observed=require(gameId,mediaId);
         String key=upload(gameId,MediaType.fromCode(observed.getMediaType()),file);
-        Replaced result;
-        try{
-            result=tx.execute(s->{
-                mutable(price.lockGame(gameId));GameMedia m=require(gameId,mediaId);String old=m.getObjectKey();
-                m.setObjectKey(key);media.updateById(m);MediaVO vo=view(m);
-                if(vo.url()==null)throw error(ErrorCode.STORAGE_UNAVAILABLE);
-                touch(gameId);return new Replaced(vo,old);
-            });
-        }catch(BusinessException e){cleanup.compensateFailedUpload(key,false,"MEDIA_REPLACE");throw e;}
-        catch(RuntimeException e){cleanup.compensateFailedUpload(key,true,"MEDIA_REPLACE");throw e;}
+        Replaced result=registerUpload(key,"MEDIA_REPLACE",s->{
+            mutable(price.lockGame(gameId));GameMedia m=require(gameId,mediaId);String old=m.getObjectKey();
+            m.setObjectKey(key);media.updateById(m);MediaVO vo=view(m);
+            if(vo.url()==null)throw error(ErrorCode.STORAGE_UNAVAILABLE);
+            touch(gameId);return new Replaced(vo,old);
+        });
         cleanup.cleanupReplacedOrRemovedKey(result.previousKey(),"MEDIA_REPLACED");
         return result.media();
     }

@@ -82,3 +82,7 @@ S4.2 当前仅源码交付、待运行验收。PR 以 s4.1-user 为 base、保�
 ## S4.5 通知中心源码交付（GPT Chat）
 
 基线 cf91429。API-56～58、领取/租约恢复、A01 重试周期、发送预算、SMTP 发送、后台邮件列表详情与人工重发已提交。新增 EmailTaskIntegrationTest（隔离 MySQL/Redis，手动推进状态、不发邮件），覆盖四次领取耗尽、新周期重置、超时、旧 token、预算延期，未执行。实际 SMTP 默认禁用（ARCADIA_MAIL_ENABLED=false）；明确配置 From、供应商 TLS/凭证、受控邮箱及额度前不得启用。实现初值：120 秒租约、15 秒轮询、每 15 分钟全局 20 次及每收件人 2 次（可配置、不是已验证配额），Redis 故障只延期，不消耗重试。须补测真实多执行器竞争、SMTP 分类与超时、发送后进程崩溃、人工重发限流和预算 Lua；浏览器与真实 SMTP 在本机/S5 验收。无运行通过证据。
+
+## S4.6 运营管理源码交付（GPT Chat）
+
+基线 585b674。API-52～55、后台总览/销售与浏览报表/行为日志、ECharts 双主题显示已提交。SQL 只读聚合完成订单及 VIEW；以 Java IANA 自然日起止边界为 UTC 参数，不依赖 MySQL 时区表；当前分类可重复归类，不新增统计表和缓存。新增 ReportRangeTest（DST 23/25 小时、默认 7 日与非法范围）、StatisticsIntegrationTest（隔离 MySQL、完成订单/零元/排除待支付及右边界、双分类、游客日志），未执行。需本机补测 SQL record 映射/分页解析、大范围性能、零值自然日及跨时区展示、权限和双主题浏览器交互。全部 S4 源码交付，运行状态仍待 [统一验收](s4-unified-acceptance.md)。

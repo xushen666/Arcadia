@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AI 辅助生成（S4.2）：缓存不得跨越下一次促销切换。 -->
+<mapper namespace="com.arcadia.catalog.mapper.PromotionMapper">
+  <select id="nextBoundary" resultType="java.time.LocalDateTime">
+    SELECT MIN(boundary_at) FROM (
+      SELECT start_at AS boundary_at FROM promotions WHERE enabled=1 AND start_at &gt; #{now}
+      <if test="gameId != null">AND game_id=#{gameId}</if>
+      UNION ALL
+      SELECT end_at AS boundary_at FROM promotions WHERE enabled=1 AND end_at &gt; #{now}
+      <if test="gameId != null">AND game_id=#{gameId}</if>
+    ) boundaries
+  </select>
+</mapper>

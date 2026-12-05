@@ -1,7 +1,8 @@
 <!-- AI 辅助生成（S4.2）：真实搜索、分类 OR/标签 AND、价格与分页。 -->
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed,onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useGameStates } from '../../composables/useGameStates'
 import { fetchGames, fetchTaxonomy } from '../../api/catalog'
 import { describeRequestError } from '../../api/request'
 import GameCard from '../../components/store/GameCard.vue'
@@ -9,6 +10,7 @@ import type { GameCard as Game, GameQuery, Term } from '../../types/catalog'
 import type { PageResult } from '../../types/common'
 const route = useRoute(), router = useRouter()
 const terms = ref<Term[]>([]), data = ref<PageResult<Game> | null>(null)
+const {states}=useGameStates(computed(()=>data.value?.items.map(g=>g.id)||[]))
 const keyword = ref(''), categoryIds = ref<string[]>([]), tagIds = ref<string[]>([])
 const minPrice = ref(''), maxPrice = ref(''), discountOnly = ref(false), freeOnly = ref(false)
 const sortBy = ref<NonNullable<GameQuery['sortBy']>>('RELEASE_DATE'), page = ref(1), pageSize = ref(20)
@@ -61,7 +63,7 @@ function apply(p = 1) {
       <div v-if="loading" class="empty" role="status">正在加载…</div>
       <div v-else-if="error" class="empty" role="alert">{{ error }} <button class="btn secondary" @click="load">重试</button></div>
       <div v-else-if="!data?.items.length" class="empty muted">没有符合条件的游戏</div>
-      <div v-else class="card-grid browse-grid"><GameCard v-for="game in data.items" :key="game.id" :game="game" /></div>
+      <div v-else class="card-grid browse-grid"><GameCard v-for="game in data.items" :key="game.id" :game="game" :state="states[game.id]" /></div>
       <div v-if="data && data.totalPages > 1" class="pager">
         <button class="btn secondary" :disabled="page <= 1" @click="apply(page - 1)">上一页</button><span>{{ page }} / {{ data.totalPages }}</span>
         <button class="btn secondary" :disabled="page >= data.totalPages" @click="apply(page + 1)">下一页</button>

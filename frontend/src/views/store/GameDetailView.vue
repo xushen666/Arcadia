@@ -2,7 +2,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { addWishlist } from '../../api/library'
+import { addCart } from '../../api/trade'
+import { useGameStates } from '../../composables/useGameStates'
+import { addWishlist,removeWishlist } from '../../api/library'
 import { useAuthStore } from '../../stores/auth'
 import { useRouter } from 'vue-router'
 import { showNotice } from '../../utils/notify'
@@ -13,7 +15,10 @@ import CatalogArt from '../../components/store/CatalogArt.vue'
 import PriceDisplay from '../../components/store/PriceDisplay.vue'
 const route = useRoute(), game = ref<GameDetail | null>(null)
 const auth=useAuthStore(), router=useRouter(), wishBusy=ref(false), wishError=ref('')
-async function collect(){ if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer)return;const token=auth.token;wishBusy.value=true;wishError.value='';try{await addWishlist(game.value.id);if(token===auth.token)showNotice('已加入愿望单','success')}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
+const {states,error:stateError,loading:stateLoading,refresh}=useGameStates(computed(()=>game.value?[game.value.id]:[]))
+const state=computed(()=>game.value?states.value[game.value.id]:undefined)
+async function purchase(cart:boolean){if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer||state.value?.owned)return;if(!cart){await router.push({path:'/checkout',query:{gameIds:game.value.id}});return}const token=auth.token;wishBusy.value=true;wishError.value='';try{await addCart(game.value.id);if(token===auth.token){showNotice('已加入购物车','success');await refresh()}}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
+async function collect(){ if(!game.value)return;if(!auth.isAuthenticated){await router.push({path:'/login',query:{redirect:route.fullPath}});return}if(!auth.isPlayer)return;const token=auth.token;wishBusy.value=true;wishError.value='';try{if(state.value?.wishlisted)await removeWishlist(game.value.id);else await addWishlist(game.value.id);if(token===auth.token){showNotice('愿望单已更新','success');await refresh()}}catch(e){if(token===auth.token)wishError.value=describeRequestError(e)}finally{wishBusy.value=false}}
 const selected = ref(0), loading = ref(false), error = ref(''), preview = ref(false)
 let sequence = 0
 const gallery = computed(() => {
@@ -47,9 +52,14 @@ watch(() => route.params.gameId, load, { immediate: true })
         <CatalogArt class="poster" :url="game.coverUrl" :alt="game.name" />
         <PriceDisplay :original-price="game.originalPrice" :current-price="game.currentPrice" :discount-percent="game.discountPercent" />
         <p v-if="game.promotion" class="muted">{{ game.promotion.name }} · {{ new Date(game.promotion.endAt).toLocaleString() }} 截止</p>
-        <button class="btn full" disabled>{{ game.currentPrice === '0.00' ? '免费领取' : '立即购买' }}（待 S4.4）</button>
-        <button class="btn secondary full" disabled>加入购物车（待 S4.4）</button>
-        <button v-if="!auth.isAdmin" class="btn ghost full" :disabled="wishBusy" @click="collect">加入愿望单</button><p v-if="wishError" class="field-message">{{wishError}}</p>
+        <RouterLink v-if="state?.owned" class="btn full" :to="'/library/'+game.id">已拥有 · 前往游戏库</RouterLink>
+        <template v-else-if="!auth.isAdmin">
+          <p v-if="stateError" class="field-message">{{stateError}} <button class="textlink" @click="refresh">重试</button></p>
+          <button class="btn full" :disabled="wishBusy||stateLoading||(auth.isPlayer&&!state)" @click="purchase(false)">{{game.currentPrice==='0.00'?'免费领取':'立即购买'}}</button>
+          <RouterLink v-if="state?.inCart" class="btn secondary full" to="/cart">已在购物车 · 查看</RouterLink>
+          <button v-else class="btn secondary full" :disabled="wishBusy||stateLoading||(auth.isPlayer&&!state)" @click="purchase(true)">加入购物车</button>
+          <button class="btn ghost full" :disabled="wishBusy||stateLoading||(auth.isPlayer&&!state)" @click="collect">{{state?.wishlisted?'取消收藏':'加入愿望单'}}</button>
+        </template><p v-if="wishError" class="field-message">{{wishError}}</p>
         <div class="facts">
           <div class="fact"><span>开发商</span><span>{{ game.developer || '未提供' }}</span></div>
           <div class="fact"><span>发行商</span><span>{{ game.publisher || '未提供' }}</span></div>

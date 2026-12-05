@@ -1,6 +1,7 @@
 // AI 辅助生成（S4.1）：管理后台路由表（S1.4 §6.1 / S2.2 §5.1）。
 import type { RouteRecordRaw } from 'vue-router'
 import AdminLayout from '../layouts/AdminLayout.vue'
+import OrderManageView from '../views/admin/OrderManageView.vue'
 import UserManageView from '../views/admin/UserManageView.vue'
 import GameManageView from '../views/admin/GameManageView.vue'
 import GameEditView from '../views/admin/GameEditView.vue'
@@ -45,8 +46,8 @@ export const adminRoutes: RouteRecordRaw = {
     },
     {
       path: 'orders',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '订单管理', stage: 'S4.4 · 交易中心' },
+      component: OrderManageView,
+      meta: { access: 'ADMIN', title: '订单管理' },
     },
     {
       path: 'users',

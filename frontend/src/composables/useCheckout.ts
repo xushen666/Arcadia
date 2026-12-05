@@ -14,7 +14,7 @@ export function useCheckout(ids:Ref<string[]>){
  function current(){return auth.user?.id||null}
  function clear(){sessionStorage.removeItem(STORAGE);pending.value=null;uncertain.value=false}
  async function load(){
-   const n=++seq,token=auth.token;quote.value=null;error.value='';pending.value=null;uncertain.value=false
+   const n=++seq,token=auth.token;busy.value=false;quote.value=null;error.value='';pending.value=null;uncertain.value=false
    const stored=read();if(stored&&stored.userId===current()){pending.value=stored;uncertain.value=true;error.value='上次下单结果尚未确认，请重放原请求。';return}
    if(!auth.isPlayer)return
    if(!ids.value.length||ids.value.length>50){error.value='请选择 1～50 款游戏';return}
@@ -38,8 +38,9 @@ export function useCheckout(ids:Ref<string[]>){
    }catch(e){
       if(token!==auth.token||uid!==current()||n!==seq)return null
       const info=extractApiError(e)
+      if(info.code==='IDEMPOTENCY_CONFLICT'){uncertain.value=true;error.value='原幂等键内容冲突，请通过订单列表核查，勿重复下单。';return null}
       if(info.code==='PRICE_CHANGED'&&info.data){clear();quote.value=info.data as Quote;error.value='价格已变化，请重新确认逐款价格。'}
-      else if(['GAME_UNAVAILABLE','GAME_ALREADY_OWNED','INVALID_PARAMETER','IDEMPOTENCY_CONFLICT'].includes(info.code)){
+      else if(['GAME_UNAVAILABLE','GAME_ALREADY_OWNED','INVALID_PARAMETER'].includes(info.code)){
          clear();quote.value=null;error.value=describeRequestError(e)
       }else{uncertain.value=true;error.value='下单结果暂无法确认。请保留原请求并重试。'+describeRequestError(e)}
       return null

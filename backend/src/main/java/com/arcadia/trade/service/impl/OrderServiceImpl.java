@@ -24,11 +24,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
+import org.springframework.beans.factory.annotation.Value;
 import com.arcadia.infrastructure.redis.*;
 import org.slf4j.LoggerFactory;
 @Service public class OrderServiceImpl implements OrderService {
-    private final OrderMapper orders;private final OrderItemMapper items;private final CheckoutService checkout;private final OrderQueryService query;private final TransactionTemplate tx;private final RateLimiter limiter;
-    public OrderServiceImpl(OrderMapper orders,OrderItemMapper items,CheckoutService checkout,OrderQueryService query,TransactionTemplate tx,RateLimiter limiter){this.orders=orders;this.items=items;this.checkout=checkout;this.query=query;this.tx=tx;this.limiter=limiter;}
+    private final OrderMapper orders;private final OrderItemMapper items;private final CheckoutService checkout;private final OrderQueryService query;private final TransactionTemplate tx;private final RateLimiter limiter;private final long maxOrders;
+    public OrderServiceImpl(OrderMapper orders,OrderItemMapper items,CheckoutService checkout,OrderQueryService query,TransactionTemplate tx,RateLimiter limiter,@Value("${arcadia.trade.max-new-orders-per-window:20}") long maxOrders){this.orders=orders;this.items=items;this.checkout=checkout;this.query=query;this.tx=tx;this.limiter=limiter;this.maxOrders=Math.max(1,maxOrders);}
     private SortedMap<Long,String> confirmed(CreateOrderDTO dto){
         if(dto==null||dto.items()==null||dto.items().isEmpty()||dto.items().size()>50)throw error(ErrorCode.INVALID_PARAMETER);
         SortedMap<Long,String> out=new TreeMap<>();
@@ -44,7 +47,7 @@ import org.slf4j.LoggerFactory;
         // 已存在的合法请求先重放，不受新建限流阻塞。
         Created existing=tx.execute(s->{Order o=orders.byRequest(uid,key);return o==null?null:replay(o,confirmed);});
         if(existing!=null)return existing;
-        limiter.incrementAndCheck(RedisKey.orderLimit(uid),20,Duration.ofMinutes(15),ErrorCode.SERVICE_UNAVAILABLE);
+        limiter.incrementAndCheck(RedisKey.orderLimit(uid),maxOrders,Duration.ofMinutes(15),ErrorCode.SERVICE_UNAVAILABLE);
         try{
             return tx.execute(s->{
                 // 此处不先做普通快照读取：商品/促销/权益采用锁定当前读。
@@ -60,7 +63,7 @@ import org.slf4j.LoggerFactory;
         }catch(BusinessException ex){
             // 并发重放可能在等待商品锁期间遇到改价或授权，仍优先返回既有幂等订单。
             Created result=tx.execute(s->{Order o=orders.byRequest(uid,key);return o==null?null:replay(o,confirmed);});if(result!=null)return result;throw ex;
-        }
+        }catch(DataAccessException|TransactionException ex){throw error(ErrorCode.SERVICE_UNAVAILABLE);}
     }
     @Override public OrderDetailVO cancel(long uid,String no){return tx.execute(s->{Order o=orders.lock(no);if(o==null||o.getUserId()!=uid)throw error(ErrorCode.ORDER_NOT_FOUND);if(o.getStatus()==1)throw error(ErrorCode.ORDER_STATE_CONFLICT);if(o.getStatus()==0){o.setStatus(2);o.setCancelledAt(now());orders.updateById(o);}return query.view(o);});}
     @Override public void expireBatch(){

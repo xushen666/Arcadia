@@ -88,3 +88,11 @@
 - 并行复用本机已安装的工具验收后端、前端和隔离容器。诊断并修复种子客户端编码与 Jackson 3 数字枚举配置，补充枚举测试并生成真实的 `frontend/package-lock.json`。
 - 实际执行 Maven `clean verify`、后端 5 项测试、`npm install`、`npm ci`、类型检查及前端构建。验证 MySQL 约束和 8 条中文种子，确认 Redis AOF 写入落盘并启用 `noeviction`。
 - 使用真实服务与 Chromium / Playwright 检查 Vite 代理、主题、统一响应、requestId、401 及开发/生产 Swagger 隔离。通过隔离故障实例验证 503。实际结果见 [S3 验收记录](design/Arcadia-S3-工程初始化-V1.1.md)。
+
+## 2026-12-05 · S4.1 用户中心（Antigravity）
+
+> S4 全业务模块开发，本阶段完成 API-01～API-11，并在继续 S4.2 前先收尾 S4.1。
+
+- 依据 S1.3 认证契约、S1.4 安全组件设计和 S1.5 A04～A07，实现注册、登录、JWT、Redis 撤销名单及完整性哨兵、原子限流、个人资料、改密、头像（OSS 接口）、管理员初始化和后台客户管理；前端实现登录、注册、个人中心、后台客户管理、路由守卫和 auth store。
+- 采纳的修改：`@MapperScan` 误把 `FileStorageService` 当 Mapper 代理，导致登录 500，已改为只扫描 `@Mapper` 并新增 `DefaultContextWiringTest` 防止复发。
+- 验证见 [测试记录](testing/test-results.md)。浏览器子代理配额耗尽，页面级复测未完成，已如实记录，其余用真实服务的接口回归替代。

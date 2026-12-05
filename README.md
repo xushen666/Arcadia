@@ -20,9 +20,13 @@ Arcadia 是《网络应用架构设计与开发》课程的数字游戏商城项
 
 ## 当前进度
 
-S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化待开展。
+S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化代码已交付，待本地构建、数据库与前后端联调验收。
 
 [交互原型的运行方式和功能清单](docs/prototypes/s2.3/README.md) · [浏览器截图](docs/prototypes/s2.3/SCREENSHOTS.md) · [交互验证记录](docs/prototypes/s2.3/browser-checks.txt)
+
+## 开发运行
+
+S3 已建立 backend、frontend、database 和本地 MySQL/Redis 配置。请按 [S3 工程初始化](docs/design/Arcadia-S3-工程初始化-V1.0.md) 的运行步骤完成首次启动和验收；不得将开发探针或开发 Compose 作为生产部署。
 
 ## 正式设计文档
 
@@ -37,6 +41,8 @@ S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、�
 - [S2.4 页面原型与交互设计 V1.0](docs/design/Arcadia-S2.4-页面原型与交互设计-V1.0.md)
 
 - [S2.5 UI/UX 综合审查 V1.0](docs/design/Arcadia-S2.5-UIUX综合审查-V1.0.md)
+
+- [S3 工程初始化 V1.0](docs/design/Arcadia-S3-工程初始化-V1.0.md)
 
 开发约定见 [AGENTS.md](AGENTS.md)，协作过程见 [AI 使用记录](docs/ai-usage.md)。
 

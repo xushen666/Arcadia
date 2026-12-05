@@ -1,7 +1,5 @@
 package com.arcadia.infrastructure;
 
-import com.arcadia.common.exception.GlobalExceptionHandler;
-import com.arcadia.common.web.RequestIdFilter;
 import com.arcadia.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // AI 辅助生成（S3）：MVC 层验证，不以 Mock 代替真实 MySQL/Redis 连通验收。
 @WebMvcTest(DevHealthController.class)
 @ActiveProfiles("dev")
-@Import({SecurityConfig.class, RequestIdFilter.class, GlobalExceptionHandler.class})
+@Import(SecurityConfig.class)
 class DevHealthControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean JdbcTemplate jdbc;

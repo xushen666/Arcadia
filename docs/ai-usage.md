@@ -62,3 +62,11 @@
 - 确认 PR #1 已合并，以 main e4194ef887a0ad1cfb1a0a58da8bceaaa707a445 为基线；读取 S1–S2.4、原型源代码与既有浏览器记录。程序核对 58/58 API 设计覆盖、23 个业务视图加 2 个错误视图、31 张截图路径及 11 张本地游戏图片引用。
 - 完整 JS 编译通过；模拟 DOM/图片对象执行 48 项独立逻辑检查（含各视图 HTML 生成、身份、交易恢复、A01、近期订单排序、媒体像素边界），全部通过。未重复修改原型。
 - git ls-remote 因 DNS 解析失败，未重跑实际浏览器；原有 Chromium/Playwright 记录与本轮逻辑验证分开。新增 S2.5 审查文档并列出 V01–V03 最小本地复测；通过后正式结束 S2。独立分支 PR 交付，未修改 main。
+
+## 2026-12-05 · S3 工程初始化（GPT Chat）
+
+> 验收完成了，接下来完成S3把。你不要直接合并。
+
+- main 245485f39cf133e471eb3f88a8a2551c13ad75f9 的 S2.5 正式验收已确认；在 s3-initialization 独立分支建立 Spring Boot、统一响应、默认拒绝安全链与开发探针；按 S1.2 生成 14 表/19 外键、非敏感 seed 和本地 MySQL/Redis Compose；建立 Vue、Axios、主题及真实探针页面。
+- S3 选择 Java17/Boot3.5.16、MyBatis-Plus3.5.15、MySQL8.4/Redis7.4、Vite8/Node22/npm，保留冻结架构。Boot3.5 的开源支持结束风险已记录；未擅自更换大版本。生产部署与真实 OSS/SMTP、JWT 及管理员初始化在相应阶段实现。
+- 本地运行环境缺 Maven、Docker，依赖仓库 DNS 失败；仅完成静态核对，不伪造 package-lock、构建日志或联调结果。S3 验收由本地实际执行，保留用户审阅 PR 的权限，不合并 main。

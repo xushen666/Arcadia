@@ -2,7 +2,7 @@ package com.arcadia.config;
 
 import com.arcadia.common.exception.ErrorCode;
 import com.arcadia.common.result.Result;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
@@ -20,7 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper mapper,
                                             Environment environment) throws Exception {
         boolean dev = environment.acceptsProfiles(Profiles.of("dev & !prod"));
         return http
@@ -32,7 +32,8 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> {
                 if (dev) {
-                    auth.requestMatchers(HttpMethod.GET, "/api/v1/_dev/health").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/v1/_dev/health", "/v3/api-docs",
+                        "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**").permitAll();
                 }
                 auth.anyRequest().denyAll();
             })
@@ -42,7 +43,7 @@ public class SecurityConfig {
             .build();
     }
 
-    private void write(HttpServletResponse response, ObjectMapper mapper, ErrorCode code)
+    private void write(HttpServletResponse response, JsonMapper mapper, ErrorCode code)
             throws IOException {
         response.setStatus(code.status().value());
         response.setCharacterEncoding("UTF-8");

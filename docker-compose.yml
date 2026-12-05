@@ -11,7 +11,7 @@ services:
       TZ: UTC
     command: ["--default-time-zone=+00:00", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
     ports:
-      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
@@ -22,12 +22,12 @@ services:
       timeout: 5s
       retries: 30
   redis:
-    image: redis:7.4
+    image: redis:8.2
     environment:
       REDISCLI_AUTH: ${ARCADIA_REDIS_PASSWORD:?Set ARCADIA_REDIS_PASSWORD in .env}
     command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${ARCADIA_REDIS_PASSWORD:?Set ARCADIA_REDIS_PASSWORD in .env}"]
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:6380:6379"
     volumes:
       - redis-data:/data
       - ./deploy/redis.conf:/usr/local/etc/redis/redis.conf:ro

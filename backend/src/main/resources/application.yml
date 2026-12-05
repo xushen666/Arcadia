@@ -40,7 +40,10 @@ spring:
       mail.smtp.writetimeout: 5000
 server:
   port: 8080
-  forward-headers-strategy: none
+  request:
+    header:
+      forwarded:
+        strategy: none
   error:
     include-message: never
     include-stacktrace: never
@@ -68,3 +71,10 @@ arcadia:
     access-key-id: ${ARCADIA_OSS_ACCESS_KEY_ID:}
     access-key-secret: ${ARCADIA_OSS_ACCESS_KEY_SECRET:}
     prefix: ${ARCADIA_OSS_PREFIX:}
+
+# S3：文档默认关闭；仅 dev profile 开放本地调试。
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

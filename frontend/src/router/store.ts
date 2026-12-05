@@ -1,0 +1,64 @@
+// AI 辅助生成（S4.1）：商城及个人中心路由表（S1.4 §6.1 / S2.2 §4.1）。
+import type { RouteRecordRaw } from 'vue-router'
+import StoreLayout from '../layouts/StoreLayout.vue'
+import PendingStageView from '../views/common/PendingStageView.vue'
+import ForbiddenView from '../views/error/ForbiddenView.vue'
+import NotFoundView from '../views/error/NotFoundView.vue'
+import HomeView from '../views/store/HomeView.vue'
+import ProfileView from '../views/store/ProfileView.vue'
+
+export const storeRoutes: RouteRecordRaw = {
+  path: '/',
+  component: StoreLayout,
+  children: [
+    { path: '', component: HomeView, meta: { access: 'PUBLIC', title: '发现' } },
+    {
+      path: 'browse',
+      component: PendingStageView,
+      meta: { access: 'PUBLIC', title: '浏览游戏', stage: 'S4.2 · 游戏目录' },
+    },
+    {
+      path: 'games/:gameId',
+      component: PendingStageView,
+      meta: { access: 'PUBLIC', title: '游戏详情', stage: 'S4.2 · 游戏目录' },
+    },
+    {
+      path: 'cart',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '我的购物车', stage: 'S4.4 · 交易中心' },
+    },
+    {
+      path: 'checkout',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '确认订单', stage: 'S4.4 · 交易中心' },
+    },
+    {
+      path: 'orders',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '我的订单', stage: 'S4.4 · 交易中心' },
+    },
+    {
+      path: 'orders/:orderNo',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '订单详情', stage: 'S4.4 · 交易中心' },
+    },
+    {
+      path: 'library',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '我的游戏库', stage: 'S4.3 · 游戏收藏' },
+    },
+    {
+      path: 'library/:gameId',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '已购游戏详情', stage: 'S4.3 · 游戏收藏' },
+    },
+    {
+      path: 'wishlist',
+      component: PendingStageView,
+      meta: { access: 'PLAYER', title: '愿望单', stage: 'S4.3 · 游戏收藏' },
+    },
+    { path: 'profile', component: ProfileView, meta: { access: 'AUTH', title: '个人资料' } },
+    { path: '403', component: ForbiddenView, meta: { access: 'PUBLIC', title: '没有访问权限' } },
+    { path: ':pathMatch(.*)*', component: NotFoundView, meta: { access: 'PUBLIC', title: '页面不存在' } },
+  ],
+}

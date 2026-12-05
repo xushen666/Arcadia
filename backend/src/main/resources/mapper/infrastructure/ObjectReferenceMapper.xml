@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AI 辅助生成（S4.1）：只读检查两个对象存储引用来源（S1.4 §3.3 / §3.4）。 -->
+<mapper namespace="com.arcadia.infrastructure.storage.ObjectReferenceMapper">
+    <select id="countReferences" resultType="int">
+        SELECT
+            (SELECT COUNT(1) FROM users WHERE avatar_key = #{objectKey})
+            + (SELECT COUNT(1) FROM game_media WHERE object_key = #{objectKey})
+    </select>
+</mapper>

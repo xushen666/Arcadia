@@ -1,0 +1,21 @@
+# AI 辅助生成（S4.1）：自动化集成测试隔离配置（连接独立 arcadia_test 库与 Redis DB 1，密码由测试运行环境注入）。
+spring:
+  datasource:
+    url: ${ARCADIA_TEST_DB_URL:jdbc:mysql://127.0.0.1:3307/arcadia_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${ARCADIA_DB_USER:arcadia}
+    password: ${ARCADIA_DB_PASSWORD}
+  data:
+    redis:
+      host: ${ARCADIA_REDIS_HOST:127.0.0.1}
+      port: ${ARCADIA_REDIS_PORT:6380}
+      password: ${ARCADIA_REDIS_PASSWORD}
+      database: ${ARCADIA_TEST_REDIS_DB:1}
+arcadia:
+  jwt:
+    # 仅供自动化测试环境使用的占位签名密钥，生产/开发通过环境变量注入随机密钥
+    secret: test-only-arcadia-jwt-secret-key-minimum-32-bytes-long-0001
+    expires-in: 3600
+    revocation-skew-seconds: 60
+  bootstrap:
+    admin:
+      enabled: false

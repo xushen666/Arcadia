@@ -5,11 +5,13 @@ import com.arcadia.notification.dto.EmailTaskQueryDTO;
 import com.arcadia.notification.entity.EmailTask;
 import com.arcadia.common.result.PageResult;
 import java.util.List;
+import java.util.function.ToLongFunction;
 public interface EmailTaskService {
     void enqueue(long orderId,String recipient,EmailContentVO content); EmailTaskBriefVO brief(long orderId);
     PageResult<EmailTaskVO> list(EmailTaskQueryDTO q); EmailTaskDetailVO detail(long id);
     EmailTaskVO retry(long id,long adminId);
-    List<EmailTask> due(); EmailTask claim(long id); void defer(long id,long seconds);
+    List<EmailTask> due();
+    EmailTask claim(long id,ToLongFunction<String> reserveBudget);
     boolean sent(long id,String token);boolean failed(long id,String token,String reason,boolean permanent);
     void recoverExpired();
 }

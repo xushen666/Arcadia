@@ -28,6 +28,7 @@ const detailDrawerOpen = ref(false)
 const detailLoading = ref(false)
 const detailUser = ref<AdminUser | null>(null)
 const detailError = ref('')
+let detailRequest = 0
 
 const confirmTarget = ref<{ user: AdminUser; nextStatus: UserStatus } | null>(null)
 const statusUpdating = ref(false)
@@ -107,22 +108,24 @@ function changePage(nextPage: number) {
 }
 
 async function openUserDetail(userId: string) {
+  const request = ++detailRequest
   confirmTarget.value = null
   detailDrawerOpen.value = true
   detailLoading.value = true
   detailError.value = ''
   detailUser.value = null
   try {
-    detailUser.value = await fetchAdminUserDetail(userId)
+    const user = await fetchAdminUserDetail(userId)
+    if (request === detailRequest) detailUser.value = user
   } catch (err) {
-    detailError.value = describeRequestError(err)
+    if (request === detailRequest) detailError.value = describeRequestError(err)
   } finally {
-    detailLoading.value = false
+    if (request === detailRequest) detailLoading.value = false
   }
 }
 
 function openStatusConfirm(user: AdminUser) {
-  detailDrawerOpen.value = false
+  closeDrawers()
   confirmTarget.value = {
     user,
     nextStatus: user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE',
@@ -146,6 +149,7 @@ async function confirmStatusChange() {
 }
 
 function closeDrawers() {
+  detailRequest++
   detailDrawerOpen.value = false
   confirmTarget.value = null
 }
@@ -161,6 +165,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  detailRequest++
   window.removeEventListener('keydown', handleEscape)
 })
 </script>

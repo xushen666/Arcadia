@@ -17,6 +17,19 @@ public class GamePriceServiceImpl implements GamePriceService {
     private final GameMapper games;
     private final PromotionMapper promotions;
     public GamePriceServiceImpl(GameMapper games,PromotionMapper promotions){this.games=games;this.promotions=promotions;}
+    @Override
+    public SaleQuote quoteForOnSale(long gameId, LocalDateTime at) {
+        Game game = games.selectOne(new LambdaQueryWrapper<Game>()
+            .select(Game::getId, Game::getName, Game::getStatus, Game::getOriginalPrice)
+            .eq(Game::getId, gameId).eq(Game::getStatus, GameStatus.ON_SALE.code()));
+        return game == null ? null : new SaleQuote(
+            game.getName(), game.getOriginalPrice(), current(game, active(game, at)));
+    }
+    @Override
+    public boolean isOnSale(long gameId) {
+        return games.selectCount(new LambdaQueryWrapper<Game>()
+            .eq(Game::getId, gameId).eq(Game::getStatus, GameStatus.ON_SALE.code())) > 0;
+    }
     @Override @Transactional(propagation=Propagation.MANDATORY)
     public Game lockGame(long gameId){
         Game game=games.lock(gameId);

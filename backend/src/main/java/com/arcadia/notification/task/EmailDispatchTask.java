@@ -12,8 +12,7 @@ import org.slf4j.LoggerFactory;
         if(!sender.ready())return;
         tasks.recoverExpired();
         for(var candidate:tasks.due())try{
-            long delay=sender.reserveBudget(candidate.getRecipient());if(delay>0){tasks.defer(candidate.getId(),delay);continue;}
-            var claimed=tasks.claim(candidate.getId());if(claimed==null)continue;
+            var claimed=tasks.claim(candidate.getId(),sender::reserveBudget);if(claimed==null)continue;
             // claim 的短事务已提交，此处才进行网络发送。
             var outcome=sender.send(claimed);
             boolean updated=outcome.accepted()?tasks.sent(claimed.getId(),claimed.getClaimToken()):tasks.failed(claimed.getId(),claimed.getClaimToken(),outcome.reason(),outcome.permanent());

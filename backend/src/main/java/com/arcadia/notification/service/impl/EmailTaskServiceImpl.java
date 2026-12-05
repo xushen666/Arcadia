@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.LoggerFactory;
 import java.time.*;
 import java.util.*;
+import java.util.function.ToLongFunction;
 import static com.arcadia.common.web.ApiParamSupport.toInstant;
 @Service public class EmailTaskServiceImpl implements EmailTaskService {
     private final EmailTaskMapper mapper;private final JsonMapper json;private final RateLimiter limiter;
@@ -72,18 +73,31 @@ import static com.arcadia.common.web.ApiParamSupport.toInstant;
         });
     }
     @Override public List<EmailTask> due(){return mapper.due(now());}
-    @Override public EmailTask claim(long id){
-        return tx.execute(s->{var e=mapper.lock(id);var n=now();if(e==null||e.getStatus()!=0||e.getNextRetryAt().isAfter(n))return null;
+    @Override public EmailTask claim(long id,ToLongFunction<String> reserveBudget){
+        return tx.execute(s->{
+            var e=mapper.lock(id);
+            var n=now();
+            if(e==null||e.getStatus()!=0||e.getNextRetryAt().isAfter(n))return null;
             boolean first=e.getRetryCount()==0&&e.getLastError()==null;
             if(!first&&e.getRetryCount()>=3){failCycle(e,"SMTP_TEMPORARY_FAILURE",true,n);return null;}
+
+            // AI 辅助修订：只为持锁且可领取的任务扣预算。延期保留原重试次数及错误标记。
+            long delay=reserveBudget.applyAsLong(e.getRecipient());
+            n=now();
+            if(delay>0){
+                e.setNextRetryAt(n.plusSeconds(delay));
+                saveState(e);
+                return null;
+            }
             if(!first)e.setRetryCount(e.getRetryCount()+1);
-            e.setStatus(1);e.setClaimToken(UUID.randomUUID().toString());e.setLeaseUntil(n.plusSeconds(leaseSeconds));e.setNextRetryAt(null);e.setUpdatedAt(n);saveState(e);return e;
+            e.setStatus(1);
+            e.setClaimToken(UUID.randomUUID().toString());
+            e.setLeaseUntil(n.plusSeconds(leaseSeconds));
+            e.setNextRetryAt(null);
+            e.setUpdatedAt(n);
+            saveState(e);
+            return e;
         });
-    }
-    @Override public void defer(long id,long seconds){
-        // 预算不足只延后到期 PENDING，不消耗 retry_count，不改 last_error。
-        var n=now();mapper.update(null,new LambdaUpdateWrapper<EmailTask>().eq(EmailTask::getId,id).eq(EmailTask::getStatus,0).le(EmailTask::getNextRetryAt,n)
-            .set(EmailTask::getNextRetryAt,n.plusSeconds(Math.max(1,seconds))).set(EmailTask::getUpdatedAt,n));
     }
     private boolean held(EmailTask e,String token,LocalDateTime n){return e!=null&&e.getStatus()==1&&token!=null&&token.equals(e.getClaimToken())&&n.isBefore(e.getLeaseUntil());}
     @Override public boolean sent(long id,String token){

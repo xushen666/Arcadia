@@ -3,14 +3,16 @@
 import { ref,watch,computed } from 'vue'
 import { useRouter,RouterLink } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
-import { fetchCart,removeCart,clearCart } from '../../api/trade'
+import { useCartStore } from '../../stores/cart'
+import { removeCart,clearCart } from '../../api/trade'
 import { describeRequestError } from '../../api/request'
 import type { CartResult } from '../../types/trade'
 import CatalogArt from '../../components/store/CatalogArt.vue'
 import PriceDisplay from '../../components/store/PriceDisplay.vue'
 const auth=useAuthStore(),router=useRouter(),data=ref<CartResult|null>(null),selected=ref<string[]>([]),error=ref(''),loading=ref(false),busy=ref(false)
+const cart = useCartStore()
 let seq=0
-async function load(){const n=++seq,token=auth.token;data.value=null;selected.value=[];error.value='';loading.value=true;if(!auth.isPlayer){loading.value=false;return}try{const d=await fetchCart();if(n===seq&&token===auth.token){data.value=d;selected.value=d.items.filter(i=>i.purchasable).map(i=>i.game.id)}}catch(e){if(n===seq&&token===auth.token)error.value=describeRequestError(e)}finally{if(n===seq)loading.value=false}}
+async function load(){const n=++seq,token=auth.token;data.value=null;selected.value=[];error.value='';loading.value=true;if(!auth.isPlayer){loading.value=false;return}try{const d=await cart.load();if(d&&n===seq&&token===auth.token){data.value=d;selected.value=d.items.filter(i=>i.purchasable).map(i=>i.game.id)}}catch(e){if(n===seq&&token===auth.token)error.value=describeRequestError(e)}finally{if(n===seq)loading.value=false}}
 watch(()=>auth.token,load,{immediate:true})
 async function remove(id?:string){const token=auth.token;busy.value=true;try{if(id)await removeCart(id);else await clearCart();if(token===auth.token)await load()}catch(e){if(token===auth.token)error.value=describeRequestError(e)}finally{busy.value=false}}
 const selectedTotal=computed(()=>{let cents=0n;for(const item of data.value?.items||[])if(item.purchasable&&selected.value.includes(item.game.id))cents+=BigInt((item.game.currentPrice||'0.00').replace('.',''));return String(cents/100n)+'.'+String(cents%100n).padStart(2,'0')})

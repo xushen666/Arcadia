@@ -16,6 +16,8 @@
   --disc-bg: #dfefe5;
   --error-text: #a12436;
   --error-bg: #f9e4e7;
+  --field-error: #a12436;
+  --shadow: 0 8px 30px #1b22400c;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -34,4 +36,6 @@
   --disc-bg: #223c2e;
   --error-text: #e15b64;
   --error-bg: #77272d22;
+  --field-error: #f28b93;
+  --shadow: 0 10px 35px #0003;
 }

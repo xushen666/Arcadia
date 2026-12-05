@@ -19,3 +19,12 @@ export interface PageResult<T> {
   pageSize: number
   totalPages: number
 }
+
+export interface FieldError {
+  field: string
+  reason: string
+}
+
+export interface ValidationErrors {
+  fields: FieldError[]
+}

@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Set;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
+import org.springframework.web.util.WebUtils;
 import com.arcadia.common.exception.BusinessException;
 import com.arcadia.common.exception.ErrorCode;
 import org.springframework.http.*;
@@ -37,7 +38,8 @@ public class AdminMediaController {
         ApiParamSupport.assertNoRequestBody(request);media.delete(parseId(gameId,"gameId"),parseId(mediaId,"mediaId"));return Result.success(null);
     }
     private void validateParts(HttpServletRequest request,Set<String> fields){
-        if(!(request instanceof MultipartHttpServletRequest multipart)
+        MultipartHttpServletRequest multipart=WebUtils.getNativeRequest(request,MultipartHttpServletRequest.class);
+        if(multipart==null
                 || !multipart.getMultiFileMap().keySet().equals(Set.of("file"))
                 || multipart.getFiles("file").size()!=1
                 || !request.getParameterMap().keySet().equals(fields))

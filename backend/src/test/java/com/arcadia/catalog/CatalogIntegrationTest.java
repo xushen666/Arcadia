@@ -23,6 +23,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -49,23 +50,27 @@ class CatalogIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired JsonMapper mapper;
     @Autowired JdbcTemplate jdbc;
+    @Autowired Environment environment;
     @Autowired StringRedisTemplate redis;
     @Autowired GameMapper games;
     @Autowired GamePriceService price;
     @Autowired PromotionService promotions;
     @MockitoBean FileStorageService storage;
     private final List<Long> gameIds=new ArrayList<>(), termIds=new ArrayList<>();
+    private boolean isolated;
     private final String prefix="catalog_test_"+UUID.randomUUID().toString().substring(0,8);
 
     @BeforeEach void fixtures(){
         assertEquals("arcadia_test",jdbc.queryForObject("SELECT DATABASE()",String.class),"仅在隔离测试库运行");
+        assertTrue(environment.getProperty("spring.data.redis.database",Integer.class,0)>0,"禁止使用 Redis DB 0 执行测试");
+        isolated=true;
         when(storage.generateGameMediaKey(anyLong(),anyString(),anyString())).thenAnswer(i->"test-only/games/"+i.getArgument(0)+"/"+UUID.randomUUID()+"."+i.getArgument(2));
         when(storage.resolveUrl(anyString())).thenAnswer(i->"https://test-oss.arcadia.invalid/"+i.getArgument(0));
         when(storage.delete(anyString())).thenReturn(true);
         redis.delete(RedisKey.homeCache());
     }
     @AfterEach void cleanup(){
-        if(!"arcadia_test".equals(jdbc.queryForObject("SELECT DATABASE()",String.class)))return;
+        if(!isolated)return;
         for(long id:gameIds){
             jdbc.update("DELETE FROM activity_logs WHERE game_id=?",id);
             jdbc.update("DELETE FROM promotions WHERE game_id=?",id);

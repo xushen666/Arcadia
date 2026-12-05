@@ -36,3 +36,38 @@
 | R06 非 JSON HTTP 403 | 尚未复现或定位；待真实浏览器、网络响应和服务端日志关联核查 |
 
 本次执行环境缺 Maven、Docker、JDK 25，无法连接 GitHub git 域名及依赖下载；通过 GitHub 接口提交源码及静态核对，不声称本轮构建、测试或浏览器验收通过。上一节是初版代码的历史实际运行记录，不作为修订后版本的通过证据。补测完成前 PR #4 仍为草稿，不合并 main。
+
+
+## S4.2 游戏目录源码交付（2026-12-05，GPT Chat）
+
+基线：s4.1-user 的 af4308c，S4.1 审查修订仍待本地复测；本次按用户请求在独立堆叠分支实现 Catalog，不合并 main，不代表前置阶段已验收。
+
+### 已提交源码与静态核对
+
+- 7 个 Catalog Controller 共 22 个 HTTP 映射，逐一对应 S1.3 API-12～33；六对业务 Service/实现，GamePriceService 统一定价、GameQueryMapper 参数化 SQL，MapperScan 增加 catalog/operation。
+- 公共首页、浏览、详情及后台商品列表、创建/编辑、分类标签、促销页面已接入真实 API；媒体上传、替换、排序及删除集成在商品编辑页。购物车、立即购买、愿望单按钮保持禁用，后续 Trade/Library 再接入；不生成模拟成交或假商品。
+- VIEW 最小 Operation 登记：公开详情每次成功业务请求登记，缓存命中也登记；其他目录查询不登记。公开缓存使用 Redis 既有 Key，限制在首页 2 分钟/详情 5 分钟及下一促销切换之间，修改提交后失效。
+- 提交后从 GitHub 回读 7 个 Controller 的 22 条映射，路由已替换 Catalog 占位；数据库 SQL、冻结 S1/S2 文档、原型、POM、package.json/lock、Compose 与 S4.1 基线一致。
+- 无新增表、业务 API、依赖或外部供应商。GameTermMapper 直接维护联合主键关系，无无用实体；multipart 直接绑定必要字段，不增加只为包装参数的 DTO。价格/名称升序，销量降序，发行日期和更新日期降序；使用稳定 ID 次级排序。公开 URL 缺失时只展示占位，不制造假地址。
+
+### 新增测试（尚未执行）
+
+| 测试 | 内容 | 状态 |
+| --- | --- | --- |
+| GamePriceServiceTest | 精确金额、折扣向下取整、零元、非在售价格 | 待执行 |
+| CatalogIntegrationTest.catalogueLifecycleFiltersMediaAndViewLogs | 商品草稿/上架/下架/归档；PATCH null/非法字段；分类 OR/标签 AND、价格筛选、分页、权限；媒体排序/替换/删除；缓存命中 VIEW、缓存失效 | 待执行 |
+| CatalogIntegrationTest.promotionsUseHalfOpenIntervalsAndSerializeConcurrentWrites | 独立线程/真实事务并发启用重叠促销；首尾相接、起止边界、调低原价冲突及停用 | 待执行 |
+
+集成测试仅连接明确隔离的 arcadia_test 与非 DB 0 Redis，清理自身创建的目录记录与测试缓存，不清空整库。管理员身份由 Spring Security 测试上下文注入，OSS 使用测试替身；不能作为真实 JWT/OSS 或浏览器验收证据。
+
+### 运行验收与未完成事项
+
+当前执行环境实测 Java 21.0.12.1、Node 22.16.0，无 Maven、Docker、MySQL、Redis；repo.maven.apache.org、registry.npmjs.org 与 github.com 的 DNS 查询未成功。无法在这里完成 Java25/Maven、npm 安装/构建、真实 SQL/Redis、浏览器联调。未伪造运行结果。需要在本机完成：
+
+1. 先完成 S4.1 独立审查后的回归、认证安全周期初始化和 R06 非 JSON 403 复测。
+2. 从 s4.2-catalog 同步源码，按 AGENTS 执行 mvn -f backend/pom.xml clean verify；测试库 arcadia_test 应已按冻结 SQL 建好，使用独立 Redis DB 1；不覆盖既有数据库。
+3. frontend 下 npm ci、npm run typecheck、npm run build，运行真实服务并浏览器对照 S2 原型验收 P01–P03、A02–A05（创建/编辑共享视图），明暗主题、移动布局、错误及空态。
+4. 补测 DB-02～04 及 S1.2 与本阶段有关的 DB 场景、T10～17、促销时间精度、缓存与并发失效、Redis 展示回源、真实 JWT 可选认证 VIEW 关联。新增测试并非完整覆盖；尤其要检查分页 SQL 解析与 projection 查询次数、上传替身失败/并发补偿、真实页面行为。
+5. 真实 OSS 上传/读取/替换/删除、访问权限、有效 URL/缓存期、清理日志持久化及安全补偿仍按确认留 S5。当前无凭证时返回 STORAGE_UNAVAILABLE，未确认配置的 URL 不应冒充真实图片。
+
+S4.2 当前仅源码交付、待运行验收。PR 以 s4.1-user 为 base、保持 draft，不开始 S4.3，不自动合并。

@@ -18,7 +18,7 @@ public class ObjectCleanup {
     }
 
     /**
-     * 事务提交后核实两表均无引用再尝试删除旧对象；若无法确认或删除失败，记录可检索运维日志，不影响已提交业务。
+     * 旧对象可能仍被缓存或有效 URL 使用。记录待清理日志，运维确认访问期结束且两表无引用后才删除。
      */
     public void cleanupReplacedOrRemovedKey(String oldObjectKey, String reason) {
         if (oldObjectKey == null || oldObjectKey.isBlank()) {
@@ -30,10 +30,8 @@ public class ObjectCleanup {
                 log.info("[OSS-CLEANUP-SKIP] key={} reason={} activeReferences={}", oldObjectKey, reason, refs);
                 return;
             }
-            boolean deleted = fileStorageService.delete(oldObjectKey);
-            if (!deleted) {
-                log.warn("[OSS-DEFERRED-CLEANUP] key={} reason={} action=VERIFY_REFS_AND_TTL_BEFORE_DELETE", oldObjectKey, reason);
-            }
+            log.warn("[OSS-DEFERRED-CLEANUP] key={} reason={} recordedAt={} action=VERIFY_REFS_AND_ACCESS_WINDOW_BEFORE_DELETE",
+                oldObjectKey, reason, java.time.Instant.now());
         } catch (Exception ex) {
             log.warn("[OSS-DEFERRED-CLEANUP] key={} reason={} checkError={} action=VERIFY_DB_REFS_BEFORE_DELETE",
                 oldObjectKey, reason, ex.getClass().getSimpleName());
@@ -55,10 +53,14 @@ public class ObjectCleanup {
                     return;
                 }
             } catch (Exception ex) {
-                log.warn("[OSS-DEFERRED-CLEANUP] key={} reason=UNCERTAIN_TX_{} checkError={} action=VERIFY_DB_REFS_BEFORE_DELETE",
+                log.warn("[OSS-DEFERRED-CLEANUP] key={} reason=UNCERTAIN_TX_{} checkError={} action=VERIFY_REFS_AND_ACCESS_WINDOW_BEFORE_DELETE",
                     uploadedObjectKey, context, ex.getClass().getSimpleName());
                 return;
             }
+            // 无引用不证明从未提交：可能已被后续请求替换并生成有效 URL。
+            log.warn("[OSS-DEFERRED-CLEANUP] key={} reason=UNCERTAIN_TX_{} recordedAt={} action=VERIFY_REFS_AND_ACCESS_WINDOW_BEFORE_DELETE",
+                uploadedObjectKey, context, java.time.Instant.now());
+            return;
         }
         boolean deleted = fileStorageService.delete(uploadedObjectKey);
         if (!deleted) {

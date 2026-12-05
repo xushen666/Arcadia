@@ -4,7 +4,7 @@ import com.arcadia.common.exception.BusinessException;
 import com.arcadia.common.exception.ErrorCode;
 import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
+import java.util.UUID;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -64,41 +64,80 @@ public class RateLimiter {
         }
     }
 
-    /**
-     * 仅检查当前失败计数是否已达到上限（用于登录密码验证前拦截已锁定窗口）。
-     */
-    public void assertBelowThreshold(String key, long maxFailures, ErrorCode unavailableError) {
+    // 同一窗口中失败次数 + 正在验证的请求共同占用额度，避免并发请求穿透五次失败限制。
+    // 成功只清零已完成失败，不释放其他仍在执行的请求；旧窗口的迟到完成不污染新窗口。
+    private static final DefaultRedisScript<String> RESERVE_LOGIN = new DefaultRedisScript<>("""
+        local key = KEYS[1]
+        local kind = redis.call('TYPE', key).ok
+        if kind == 'string' then
+            local failures = tonumber(redis.call('GET', key))
+            local ttl = redis.call('PTTL', key)
+            if not failures then return 'INVALID' end
+            if ttl <= 0 then ttl = tonumber(ARGV[2]) end
+            redis.call('DEL', key)
+            redis.call('HSET', key, 'epoch', ARGV[3], 'failures', failures, 'pending', 0)
+            redis.call('PEXPIRE', key, ttl)
+        elseif kind == 'none' then
+            redis.call('HSET', key, 'epoch', ARGV[3], 'failures', 0, 'pending', 0)
+            redis.call('PEXPIRE', key, ARGV[2])
+        elseif kind ~= 'hash' then
+            return 'INVALID'
+        end
+        local failures = tonumber(redis.call('HGET', key, 'failures'))
+        local pending = tonumber(redis.call('HGET', key, 'pending'))
+        local epoch = redis.call('HGET', key, 'epoch')
+        local ttl = redis.call('PTTL', key)
+        if not failures or not pending or not epoch or ttl < 0 then return 'INVALID' end
+        if failures + pending >= tonumber(ARGV[1]) then
+            return 'LIMIT:' .. math.max(1, math.ceil(ttl / 1000))
+        end
+        redis.call('HINCRBY', key, 'pending', 1)
+        return epoch
+        """, String.class);
+
+    private static final DefaultRedisScript<Long> FINISH_LOGIN = new DefaultRedisScript<>("""
+        local key = KEYS[1]
+        if redis.call('HGET', key, 'epoch') ~= ARGV[1] then return 0 end
+        local pending = tonumber(redis.call('HGET', key, 'pending'))
+        if not pending or pending <= 0 then return -1 end
+        redis.call('HINCRBY', key, 'pending', -1)
+        if ARGV[2] == 'FAILURE' then
+            redis.call('HINCRBY', key, 'failures', 1)
+        elseif ARGV[2] == 'SUCCESS' then
+            redis.call('HSET', key, 'failures', 0)
+        end
+        if redis.call('HGET', key, 'failures') == '0' and redis.call('HGET', key, 'pending') == '0' then
+            redis.call('DEL', key)
+        end
+        return 1
+        """, Long.class);
+
+    public enum LoginOutcome { FAILURE, SUCCESS, CANCELLED }
+
+    public String reserveLogin(String key, long maxFailures, Duration window) {
         try {
-            String raw = redis.opsForValue().get(key);
-            if (raw == null) {
-                return;
+            String epoch = redis.execute(RESERVE_LOGIN, List.of(key),
+                String.valueOf(maxFailures), String.valueOf(window.toMillis()), UUID.randomUUID().toString());
+            if (epoch == null || "INVALID".equals(epoch)) {
+                throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
             }
-            long count = Long.parseLong(raw);
-            if (count >= maxFailures) {
-                Long ttlSeconds = redis.getExpire(key, TimeUnit.SECONDS);
-                long retryAfter = (ttlSeconds != null && ttlSeconds > 0) ? ttlSeconds : 60L;
-                throw BusinessException.rateLimited(retryAfter);
+            if (epoch.startsWith("LIMIT:")) {
+                throw BusinessException.rateLimited(Long.parseLong(epoch.substring(6)));
             }
-        } catch (DataAccessException ex) {
-            throw new BusinessException(unavailableError);
-        } catch (NumberFormatException ignored) {
-            // 非预期值不阻断后续正常计数覆盖
+            return epoch;
+        } catch (DataAccessException | NumberFormatException ex) {
+            throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
         }
     }
 
-    public void recordFailure(String key, Duration window, ErrorCode unavailableError) {
+    public void finishLogin(String key, String epoch, LoginOutcome outcome) {
         try {
-            redis.execute(INCREMENT_SCRIPT, List.of(key), String.valueOf(window.toMillis()));
+            Long finished = redis.execute(FINISH_LOGIN, List.of(key), epoch, outcome.name());
+            if (finished == null || finished < 0) {
+                throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
+            }
         } catch (DataAccessException ex) {
-            throw new BusinessException(unavailableError);
-        }
-    }
-
-    public void reset(String key, ErrorCode unavailableError) {
-        try {
-            redis.delete(key);
-        } catch (DataAccessException ex) {
-            throw new BusinessException(unavailableError);
+            throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
         }
     }
 }

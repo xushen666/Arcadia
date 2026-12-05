@@ -67,7 +67,7 @@ public class AvatarServiceImpl implements AvatarService {
             objectCleanup.compensateFailedUpload(newKey, false, "AVATAR_UPLOAD");
             throw ex;
         } catch (DataAccessException ex) {
-            objectCleanup.compensateFailedUpload(newKey, false, "AVATAR_UPLOAD");
+            objectCleanup.compensateFailedUpload(newKey, true, "AVATAR_UPLOAD");
             throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         } catch (RuntimeException ex) {
             objectCleanup.compensateFailedUpload(newKey, true, "AVATAR_UPLOAD");

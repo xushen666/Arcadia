@@ -1,6 +1,15 @@
 package com.arcadia.user;
 
 import com.arcadia.infrastructure.redis.RedisKey;
+import com.arcadia.infrastructure.redis.RateLimiter;
+import com.arcadia.common.exception.BusinessException;
+import com.arcadia.common.exception.ErrorCode;
+import com.arcadia.user.security.JwtTokenProvider;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import com.arcadia.infrastructure.storage.FileStorageService;
 import com.arcadia.user.entity.User;
 import com.arcadia.user.enums.UserRole;
@@ -120,6 +129,8 @@ class AuthIntegrationTest {
     @Autowired UserService userService;
     @Autowired UserMapper userMapper;
     @Autowired TokenRevocationStore revocationStore;
+    @Autowired JwtTokenProvider tokenProvider;
+    @Autowired RateLimiter rateLimiter;
     @Autowired InMemoryTestStorage testStorage;
 
     @BeforeEach
@@ -139,6 +150,12 @@ class AuthIntegrationTest {
         deleteKeysByPattern("arcadia:auth:register-limit:*");
         deleteKeysByPattern("arcadia:auth:login-limit:*");
         deleteKeysByPattern("arcadia:auth:revoked:*");
+        // 仅在隔离测试 DB 中显式预置安全周期；应用自身绝不自动创建。
+        String fingerprint = tokenProvider.currentSecretFingerprint();
+        String marker = redis.opsForValue().get(RedisKey.AUTH_INTEGRITY_EPOCH);
+        if (marker == null || !marker.startsWith(fingerprint + ":")) {
+            redis.opsForValue().set(RedisKey.AUTH_INTEGRITY_EPOCH, fingerprint + ":" + UUID.randomUUID());
+        }
     }
 
     @Test
@@ -396,7 +413,7 @@ class AuthIntegrationTest {
         String key1 = url1.replace("https://test-oss.arcadia.invalid/", "");
         assertTrue(testStorage.exists(key1));
 
-        // 替换头像：旧对象自动核实无引用后清理，仅保留新对象（DB-22 / A06）
+        // 替换头像：旧对象等待访问期结束后由运维核实清理（DB-22 / A06）
         byte[] png2 = createPngBytes(240, 240);
         MvcResult secondUpload = mvc.perform(multipart("/api/v1/me/avatar")
                 .file(new MockMultipartFile("file", "a2.png", "image/png", png2))
@@ -412,7 +429,7 @@ class AuthIntegrationTest {
             .path("data").path("avatarUrl").asString();
         String key2 = url2.replace("https://test-oss.arcadia.invalid/", "");
         assertNotEquals(key1, key2);
-        assertFalse(testStorage.exists(key1));
+        assertTrue(testStorage.exists(key1), "旧对象在访问期未确认前不能删除");
         assertTrue(testStorage.exists(key2));
 
         // OSS 故障时上传返回 503 STORAGE_UNAVAILABLE，原头像引用不受破坏
@@ -428,13 +445,17 @@ class AuthIntegrationTest {
             .andExpect(jsonPath("$.code").value("STORAGE_UNAVAILABLE"));
 
         testStorage.setAvailable(true);
-        // 删除头像：数据库引用清空，OSS 对象清理，重复删除幂等成功
+        // 删除头像：数据库引用清空，旧对象延迟清理，重复删除幂等成功
         mvc.perform(delete("/api/v1/me/avatar")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.code").value("SUCCESS"));
-        assertFalse(testStorage.exists(key2));
-        assertEquals(0, testStorage.count());
+        assertTrue(testStorage.exists(key2));
+        assertEquals(2, testStorage.count());
+        mvc.perform(get("/api/v1/me/profile")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.avatarUrl").isEmpty());
 
         mvc.perform(delete("/api/v1/me/avatar")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
@@ -447,8 +468,20 @@ class AuthIntegrationTest {
         registerPlayer("dave_sec", "dave@example.com", "DaveSecret#1", "Dave");
         String oldToken = loginAndGetToken("dave_sec", "USERNAME", "DaveSecret#1");
 
-        // 模拟 Redis 撤销数据与安全哨兵意外丢失（但 Redis 实例本身正常返回 PONG）
+        mvc.perform(post("/api/v1/auth/logout")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldToken))
+            .andExpect(status().isOk());
+        String oldJti = tokenProvider.parseAndValidate(oldToken).jti();
+        assertEquals(ErrorCode.TOKEN_REVOKED,
+            assertThrows(BusinessException.class, () -> revocationStore.assertNotRevoked(oldJti)).errorCode());
+
+        // 模拟隔离测试 Redis 撤销数据与哨兵丢失，同时重新构造 Store 代表后端重启。
+        redis.delete(RedisKey.revokedToken(oldJti));
         redis.delete(RedisKey.AUTH_INTEGRITY_EPOCH);
+        TokenRevocationStore restartedStore = new TokenRevocationStore(redis, tokenProvider, 60);
+        assertEquals(ErrorCode.AUTH_SERVICE_UNAVAILABLE,
+            assertThrows(BusinessException.class, () -> restartedStore.assertNotRevoked(oldJti)).errorCode());
+        assertNull(redis.opsForValue().get(RedisKey.AUTH_INTEGRITY_EPOCH));
         assertEquals("PONG", redis.getConnectionFactory().getConnection().ping());
 
         // 受保护接口必须拒绝放行并返回 503 AUTH_SERVICE_UNAVAILABLE
@@ -459,7 +492,10 @@ class AuthIntegrationTest {
 
         // 轮换 JWT 签名密钥恢复认证服务：旧令牌立即因签名不匹配返回 401 TOKEN_INVALID，新登录恢复正常
         String rotatedSecret = "rotated-arcadia-test-jwt-secret-key-at-least-32-bytes-" + UUID.randomUUID();
-        revocationStore.rotateSecretAndRecover(rotatedSecret);
+        // 测试中模拟运维持久化新密钥、预置新周期并重启；不存在请求触发的自动初始化。
+        String newFingerprint = tokenProvider.rotateSecret(rotatedSecret);
+        redis.opsForValue().set(RedisKey.AUTH_INTEGRITY_EPOCH, newFingerprint + ":" + UUID.randomUUID());
+        new TokenRevocationStore(redis, tokenProvider, 60).ensureHealthyForIssuance();
 
         mvc.perform(get("/api/v1/me/profile")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldToken))
@@ -471,6 +507,44 @@ class AuthIntegrationTest {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + newToken))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.username").value("dave_sec"));
+    }
+
+    @Test
+    void concurrentLoginAdmissionNeverExceedsAccountBudget() throws Exception {
+        String key = RedisKey.loginAccountFailureLimit("USERNAME", "concurrency_test");
+        CountDownLatch start = new CountDownLatch(1);
+        var futures = new ArrayList<java.util.concurrent.Future<String>>();
+        try (var pool = Executors.newFixedThreadPool(12)) {
+            for (int i = 0; i < 12; i++) {
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    try {
+                        return rateLimiter.reserveLogin(key, 5, Duration.ofMinutes(15));
+                    } catch (BusinessException ex) {
+                        assertEquals(ErrorCode.TOO_MANY_REQUESTS, ex.errorCode());
+                        return null;
+                    }
+                }));
+            }
+            start.countDown();
+            var admitted = new ArrayList<String>();
+            for (var future : futures) {
+                String epoch = future.get(10, TimeUnit.SECONDS);
+                if (epoch != null) admitted.add(epoch);
+            }
+            assertEquals(5, admitted.size());
+            // 一次成功不能释放其他四个仍在验证的请求占用的额度。
+            rateLimiter.finishLogin(key, admitted.getFirst(), RateLimiter.LoginOutcome.SUCCESS);
+            String next = rateLimiter.reserveLogin(key, 5, Duration.ofMinutes(15));
+            assertEquals(ErrorCode.TOO_MANY_REQUESTS, assertThrows(BusinessException.class,
+                () -> rateLimiter.reserveLogin(key, 5, Duration.ofMinutes(15))).errorCode());
+            for (int i = 1; i < admitted.size(); i++) {
+                rateLimiter.finishLogin(key, admitted.get(i), RateLimiter.LoginOutcome.FAILURE);
+            }
+            rateLimiter.finishLogin(key, next, RateLimiter.LoginOutcome.FAILURE);
+            assertEquals(ErrorCode.TOO_MANY_REQUESTS, assertThrows(BusinessException.class,
+                () -> rateLimiter.reserveLogin(key, 5, Duration.ofMinutes(15))).errorCode());
+        }
     }
 
     private void registerPlayer(String username, String email, String password, String nickname) throws Exception {

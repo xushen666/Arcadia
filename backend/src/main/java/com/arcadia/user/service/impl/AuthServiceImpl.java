@@ -149,67 +149,71 @@ public class AuthServiceImpl implements AuthService {
 
         // 先检查来源总体频率和账户失败阈值，并确保撤销安全状态可用（S1.3 API-02、S1.5 A04/A05）
         rateLimiter.incrementAndCheck(ipLimitKey, loginIpMaxAttempts, loginWindow, ErrorCode.AUTH_SERVICE_UNAVAILABLE);
-        rateLimiter.assertBelowThreshold(acctLimitKey, loginAccountMaxFailures, ErrorCode.AUTH_SERVICE_UNAVAILABLE);
         revocationStore.ensureHealthyForIssuance();
-
-        User user;
+        String reservation = rateLimiter.reserveLogin(acctLimitKey, loginAccountMaxFailures, loginWindow);
+        RateLimiter.LoginOutcome outcome = RateLimiter.LoginOutcome.CANCELLED;
         try {
-            LambdaQueryWrapper<User> query = new LambdaQueryWrapper<>();
-            if (type == IdentifierType.USERNAME) {
-                query.eq(User::getUsername, normalizedIdentifier);
-            } else {
-                query.eq(User::getEmail, normalizedIdentifier);
+            User user;
+            try {
+                LambdaQueryWrapper<User> query = new LambdaQueryWrapper<>();
+                if (type == IdentifierType.USERNAME) {
+                    query.eq(User::getUsername, normalizedIdentifier);
+                } else {
+                    query.eq(User::getEmail, normalizedIdentifier);
+                }
+                user = userMapper.selectOne(query);
+            } catch (DataAccessException ex) {
+                throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
             }
-            user = userMapper.selectOne(query);
-        } catch (DataAccessException ex) {
-            throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
-        }
 
-        if (user == null) {
-            passwordEncoder.matches(dto.password(), dummyPasswordHash);
-            rateLimiter.recordFailure(acctLimitKey, loginWindow, ErrorCode.AUTH_SERVICE_UNAVAILABLE);
-            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
-        }
+            if (user == null) {
+                passwordEncoder.matches(dto.password(), dummyPasswordHash);
+                outcome = RateLimiter.LoginOutcome.FAILURE;
+                throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
+            }
 
-        boolean passwordMatches = passwordEncoder.matches(dto.password(), user.getPasswordHash());
-        boolean active = Integer.valueOf(UserStatus.ACTIVE.code()).equals(user.getStatus());
-        if (!passwordMatches || !active) {
-            rateLimiter.recordFailure(acctLimitKey, loginWindow, ErrorCode.AUTH_SERVICE_UNAVAILABLE);
-            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
-        }
+            boolean passwordMatches = passwordEncoder.matches(dto.password(), user.getPasswordHash());
+            boolean active = Integer.valueOf(UserStatus.ACTIVE.code()).equals(user.getStatus());
+            if (!passwordMatches || !active) {
+                outcome = RateLimiter.LoginOutcome.FAILURE;
+                throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
+            }
 
-        // 条件更新 last_login_at：确保签发 JWT 使用的 status 与 auth_version 与刚验证密码的快照一致（S1.2 §5.1）
-        int verifiedVersion = user.getAuthVersion();
-        LocalDateTime nowUtc = ApiParamSupport.toUtcDateTime(ApiParamSupport.nowUtc());
-        Integer updatedRows;
-        try {
-            updatedRows = transactionTemplate.execute(status -> userMapper.updateLastLoginIfUnchanged(
+            // 条件更新 last_login_at：确保签发 JWT 使用的 status 与 auth_version 与刚验证密码的快照一致（S1.2 §5.1）
+            int verifiedVersion = user.getAuthVersion();
+            LocalDateTime nowUtc = ApiParamSupport.toUtcDateTime(ApiParamSupport.nowUtc());
+            Integer updatedRows;
+            try {
+                updatedRows = transactionTemplate.execute(status -> userMapper.updateLastLoginIfUnchanged(
+                    user.getId(),
+                    UserStatus.ACTIVE.code(),
+                    verifiedVersion,
+                    nowUtc,
+                    nowUtc
+                ));
+            } catch (DataAccessException ex) {
+                throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
+            }
+
+            if (updatedRows == null || updatedRows == 0) {
+                outcome = RateLimiter.LoginOutcome.FAILURE;
+                throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
+            }
+
+            revocationStore.ensureHealthyForIssuance();
+            JwtTokenProvider.IssuedToken token = jwtTokenProvider.issueToken(user.getId(), verifiedVersion);
+            UserBriefVO brief = new UserBriefVO(
                 user.getId(),
-                UserStatus.ACTIVE.code(),
-                verifiedVersion,
-                nowUtc,
-                nowUtc
-            ));
-        } catch (DataAccessException ex) {
-            throw new BusinessException(ErrorCode.AUTH_SERVICE_UNAVAILABLE);
+                user.getUsername(),
+                user.getNickname(),
+                UserRole.fromCode(user.getRole()),
+                fileStorageService.resolveUrl(user.getAvatarKey())
+            );
+            outcome = RateLimiter.LoginOutcome.SUCCESS;
+            return new LoginResultVO(token.token(), "Bearer", token.expiresInSeconds(), brief);
+        } finally {
+            rateLimiter.finishLogin(acctLimitKey, reservation, outcome);
         }
-
-        if (updatedRows == null || updatedRows == 0) {
-            rateLimiter.recordFailure(acctLimitKey, loginWindow, ErrorCode.AUTH_SERVICE_UNAVAILABLE);
-            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
-        }
-
-        rateLimiter.reset(acctLimitKey, ErrorCode.AUTH_SERVICE_UNAVAILABLE);
-
-        JwtTokenProvider.IssuedToken token = jwtTokenProvider.issueToken(user.getId(), verifiedVersion);
-        UserBriefVO brief = new UserBriefVO(
-            user.getId(),
-            user.getUsername(),
-            user.getNickname(),
-            UserRole.fromCode(user.getRole()),
-            fileStorageService.resolveUrl(user.getAvatarKey())
-        );
-        return new LoginResultVO(token.token(), "Bearer", token.expiresInSeconds(), brief);
     }
 
     @Override

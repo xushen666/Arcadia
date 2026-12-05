@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AI 辅助生成（S4.1）：users 表参数化 SQL 与白名单稳定排序（S1.2 §5.1 / S1.3 API-09）。 -->
+<mapper namespace="com.arcadia.user.mapper.UserMapper">
+    <sql id="BaseColumns">
+        id, username, email, password_hash, nickname, avatar_key,
+        role, status, auth_version, last_login_at, created_at, updated_at
+    </sql>
+
+    <select id="selectByIdForUpdate" resultType="com.arcadia.user.entity.User">
+        SELECT <include refid="BaseColumns"/>
+        FROM users
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <update id="updateLastLoginIfUnchanged">
+        UPDATE users
+        SET last_login_at = #{lastLoginAt},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+          AND status = #{expectedStatus}
+          AND auth_version = #{expectedAuthVersion}
+    </update>
+
+    <update id="incrementPasswordAndAuthVersion">
+        UPDATE users
+        SET password_hash = #{passwordHash},
+            auth_version = auth_version + 1,
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateAvatarKey">
+        UPDATE users
+        SET avatar_key = #{avatarKey},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementStatusAndAuthVersion">
+        UPDATE users
+        SET status = #{status},
+            auth_version = auth_version + 1,
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAdminPlayersPage" resultType="com.arcadia.user.entity.User">
+        SELECT <include refid="BaseColumns"/>
+        FROM users
+        WHERE role = 0
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="startAt != null">
+            AND created_at &gt;= #{startAt}
+        </if>
+        <if test="endAt != null">
+            AND created_at &lt; #{endAt}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                LOWER(username) LIKE CONCAT('%', LOWER(#{keyword}), '%') ESCAPE '\\'
+                OR LOWER(email) LIKE CONCAT('%', LOWER(#{keyword}), '%') ESCAPE '\\'
+                OR LOWER(nickname) LIKE CONCAT('%', LOWER(#{keyword}), '%') ESCAPE '\\'
+            )
+        </if>
+        <choose>
+            <when test="sortBy == 'LAST_LOGIN_AT'">
+                ORDER BY (last_login_at IS NULL) ASC, last_login_at DESC, id DESC
+            </when>
+            <otherwise>
+                ORDER BY created_at DESC, id DESC
+            </otherwise>
+        </choose>
+    </select>
+</mapper>

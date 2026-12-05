@@ -81,6 +81,13 @@ arcadia:
       email: ${ARCADIA_BOOTSTRAP_ADMIN_EMAIL:}
       password: ${ARCADIA_BOOTSTRAP_ADMIN_PASSWORD:}
       nickname: ${ARCADIA_BOOTSTRAP_ADMIN_NICKNAME:}
+  notification:
+    enabled: ${ARCADIA_MAIL_ENABLED:false}
+    from: ${ARCADIA_SMTP_FROM:}
+    lease-seconds: 120
+    poll-interval-ms: 15000
+    global-per-window: ${ARCADIA_MAIL_GLOBAL_PER_WINDOW:20}
+    recipient-per-window: ${ARCADIA_MAIL_RECIPIENT_PER_WINDOW:2}
   oss:
     endpoint: ${ARCADIA_OSS_ENDPOINT:}
     bucket: ${ARCADIA_OSS_BUCKET:}

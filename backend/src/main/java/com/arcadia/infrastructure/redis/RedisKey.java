@@ -30,4 +30,8 @@ public final class RedisKey {
         return "arcadia:cache:home";
     }
     public static String orderLimit(long userId){return "arcadia:trade:order-limit:"+userId;}
+    public static String emailRetryAdmin(long id){return "arcadia:notification:retry:admin:"+id;}
+    public static String emailRetryTask(long id){return "arcadia:notification:retry:task:"+id;}
+    public static String emailSendGlobal(){return "arcadia:notification:send:global";}
+    public static String emailSendRecipient(String digest){return "arcadia:notification:send:recipient:"+digest;}
 }

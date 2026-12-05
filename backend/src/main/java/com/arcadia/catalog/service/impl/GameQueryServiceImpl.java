@@ -53,11 +53,12 @@ public class GameQueryServiceImpl implements GameQueryService {
     private GameDetailVO detailView(Projection p){Game g=p.game();return new GameDetailVO(g.getId().toString(),g.getName(),p.url(MediaType.COVER),money(g.getOriginalPrice()),money(p.current()),p.discount(),p.categories(),p.tags(),g.getReleaseDate(),g.getShortDescription(),g.getDescription(),g.getDeveloper(),g.getPublisher(),g.getPlatforms(),g.getLanguages(),g.getMinimumRequirements(),g.getRecommendedRequirements(),p.url(MediaType.HERO),p.media().stream().filter(m->m.mediaType()==MediaType.SCREENSHOT).toList(),promotion(p.promotion()));}
     private AdminGameDetailVO adminDetailView(Projection p){Game g=p.game();return new AdminGameDetailVO(g.getId().toString(),g.getName(),p.url(MediaType.COVER),money(g.getOriginalPrice()),money(p.current()),GameStatus.fromCode(g.getStatus()),g.getFeaturedSort(),p.categories(),p.tags(),g.getReleaseDate(),ApiParamSupport.toInstant(g.getCreatedAt()),ApiParamSupport.toInstant(g.getUpdatedAt()),g.getShortDescription(),g.getDescription(),g.getDeveloper(),g.getPublisher(),g.getPlatforms(),g.getLanguages(),g.getMinimumRequirements(),g.getRecommendedRequirements(),p.media(),promotion(p.promotion()));}
     @Override @Transactional(readOnly=true) public HomeResultVO home(){
-        String key=RedisKey.homeCache();HomeResultVO cached=cache.get(key,HomeResultVO.class);if(cached!=null)return cached;
-        LocalDateTime n=now();Map<Long,GameCardVO> projections=new HashMap<>();
+        LocalDateTime n=now();String key=RedisKey.homeCache();var cached=cache.get(key,HomeResultVO.class);
+        if(cached.value()!=null)return cached.value();
+        Map<Long,GameCardVO> projections=new HashMap<>();
         java.util.function.Function<String,List<GameCardVO>> section=s->query.home(s,n).stream().map(g->projections.computeIfAbsent(g.getId(),id->card(project(g,n)))).toList();
         HomeResultVO result=new HomeResultVO(section.apply("featured"),section.apply("popular"),section.apply("discounted"),section.apply("newReleases"));
-        cache.put(key,result,n,price.nextBoundary(null,n),Duration.ofMinutes(2));return result;
+        cache.put(key,cached.revision(),result,n,price.nextBoundary(null,n),CatalogCache.HOME_TTL);return result;
     }
     @Override @Transactional(readOnly=true) public PageResult<GameCardVO> list(GameQueryDTO q){
         taxonomy.validateTerms(q.categoryIds(),q.tagIds(),false);LocalDateTime n=now();
@@ -67,9 +68,10 @@ public class GameQueryServiceImpl implements GameQueryService {
     @Override public GameDetailVO detail(long id,Long viewerId){
         try {
             return tx.execute(status -> {
+                LocalDateTime n=now();String key=RedisKey.gameDetailCache(id);var cached=cache.get(key,GameDetailVO.class);
                 Game g=require(id);if(g.getStatus()!=GameStatus.ON_SALE.code())throw error(ErrorCode.GAME_NOT_FOUND);
-                String key=RedisKey.gameDetailCache(id);GameDetailVO result=cache.get(key,GameDetailVO.class);
-                if(result==null){LocalDateTime n=now();result=detailView(project(g,n));cache.put(key,result,n,price.nextBoundary(id,n),Duration.ofMinutes(5));}
+                GameDetailVO result=cached.value();
+                if(result==null){result=detailView(project(g,n));cache.put(key,cached.revision(),result,n,price.nextBoundary(id,n),CatalogCache.DETAIL_TTL);}
                 logs.recordView(viewerId,id);return result;
             });
         } catch(DataAccessException | TransactionException e) {

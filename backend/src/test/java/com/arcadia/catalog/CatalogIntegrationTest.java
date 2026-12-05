@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -67,7 +69,7 @@ class CatalogIntegrationTest {
         when(storage.generateGameMediaKey(anyLong(),anyString(),anyString())).thenAnswer(i->"test-only/games/"+i.getArgument(0)+"/"+UUID.randomUUID()+"."+i.getArgument(2));
         when(storage.resolveUrl(anyString())).thenAnswer(i->"https://test-oss.arcadia.invalid/"+i.getArgument(0));
         when(storage.delete(anyString())).thenReturn(true);
-        redis.delete(RedisKey.homeCache());
+        clearCache(RedisKey.homeCache());
     }
     @AfterEach void cleanup(){
         if(!isolated)return;
@@ -77,11 +79,12 @@ class CatalogIntegrationTest {
             jdbc.update("DELETE FROM game_media WHERE game_id=?",id);
             jdbc.update("DELETE FROM game_terms WHERE game_id=?",id);
             jdbc.update("DELETE FROM games WHERE id=?",id);
-            redis.delete(RedisKey.gameDetailCache(id));
+            clearCache(RedisKey.gameDetailCache(id));
         }
         for(long id:termIds)jdbc.update("DELETE FROM taxonomy_terms WHERE id=?",id);
-        redis.delete(RedisKey.homeCache());
+        clearCache(RedisKey.homeCache());
     }
+    private void clearCache(String key){redis.delete(List.of(key,key+":revision"));}
     private String json(Object value){return mapper.writeValueAsString(value);}
     private String id(MvcResult result)throws Exception{return mapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asString();}
     private String game()throws Exception{
@@ -104,6 +107,27 @@ class CatalogIntegrationTest {
             .file(new MockMultipartFile("file","test.png","image/png",png()))
             .param("mediaType",type).param("sortOrder",String.valueOf(position)))
             .andExpect(status().isCreated()).andReturn());
+    }
+
+    @Test
+    void mysqlEnforcesTermAndMediaUniqueness() throws Exception {
+        String gameId = game();
+        String categoryId = term("CATEGORY", "_same");
+        assertNotEquals(categoryId, term("TAG", "_same"));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+            "INSERT INTO taxonomy_terms (name,type,sort_order,created_at) SELECT name,type,sort_order,created_at FROM taxonomy_terms WHERE id=?",
+            Long.parseLong(categoryId)));
+
+        long gameKey = Long.parseLong(gameId);
+        long categoryKey = Long.parseLong(categoryId);
+        String relation = "INSERT INTO game_terms (game_id,term_id) VALUES (?,?)";
+        assertEquals(1, jdbc.update(relation, gameKey, categoryKey));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(relation, gameKey, categoryKey));
+
+        String cover = media(gameId, "COVER", 0);
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+            "INSERT INTO game_media (game_id,media_type,object_key,sort_order,created_at) SELECT game_id,media_type,?,sort_order,created_at FROM game_media WHERE id=?",
+            prefix + "/other-cover.png", Long.parseLong(cover)));
     }
 
     @Test void catalogueLifecycleFiltersMediaAndViewLogs()throws Exception{
@@ -163,6 +187,42 @@ class CatalogIntegrationTest {
 
     private CreatePromotionDTO promotion(String gameId,Instant start,Instant end,String name){
         CreatePromotionDTO dto=new CreatePromotionDTO();dto.setGameId(gameId);dto.setName(name);dto.setSalePrice("50.00");dto.setStartAt(start.toString());dto.setEndAt(end.toString());dto.setEnabled(true);return dto;
+    }
+
+    // AI 辅助修订：控制一次读取跨过管理员提交，验证并发失效防回写。
+    @Test void aReadStartedBeforeInvalidationCannotRefillTheOldPrice() throws Exception {
+        String gameId = game();
+        String admin = "/api/v1/admin/games/" + gameId;
+        String detail = "/api/v1/games/" + gameId;
+        media(gameId, "COVER", 0);
+        mvc.perform(patch(admin + "/status").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"status\":\"ON_SALE\"}")).andExpect(status().isOk());
+
+        CountDownLatch projecting = new CountDownLatch(1);
+        CountDownLatch writeCommitted = new CountDownLatch(1);
+        AtomicBoolean pauseOnce = new AtomicBoolean(true);
+        when(storage.resolveUrl(startsWith("test-only/games/" + gameId + "/"))).thenAnswer(call -> {
+            if (pauseOnce.getAndSet(false)) {
+                projecting.countDown();
+                assertTrue(writeCommitted.await(10, TimeUnit.SECONDS));
+            }
+            return "https://test-oss.arcadia.invalid/" + call.getArgument(0);
+        });
+
+        try (var workers = Executors.newSingleThreadExecutor()) {
+            var first = workers.submit(() -> mvc.perform(get(detail).with(anonymous()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.currentPrice").value("100.00")));
+            try {
+                assertTrue(projecting.await(10, TimeUnit.SECONDS));
+                mvc.perform(patch(admin).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"originalPrice\":\"80.00\"}")).andExpect(status().isOk());
+            } finally {
+                writeCommitted.countDown();
+            }
+            first.get(10, TimeUnit.SECONDS);
+        }
+        mvc.perform(get(detail).with(anonymous())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.currentPrice").value("80.00"));
     }
     @Test void promotionsUseHalfOpenIntervalsAndSerializeConcurrentWrites()throws Exception{
         String gameId=game();long numeric=Long.parseLong(gameId);

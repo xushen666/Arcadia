@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AI 辅助生成（S4.6）：UTC 参数、订单完成时间、自然日边界由 Java IANA 时区计算，不依赖 MySQL 时区表。 -->
+<mapper namespace="com.arcadia.operation.mapper.StatisticsMapper">
+  <sql id="completed">o.status=1 AND o.completed_at &gt;= #{start} AND o.completed_at &lt; #{end}</sql>
+  <select id="totals" resultType="com.arcadia.operation.mapper.StatisticsMapper$Totals">
+    SELECT COALESCE(SUM(o.total_amount),0) AS revenue,COUNT(*) AS orders,COALESCE(SUM((SELECT COUNT(*) FROM order_items i WHERE i.order_id=o.id)),0) AS sold
+    FROM orders o WHERE <include refid="completed"/>
+  </select>
+  <select id="trend" resultType="com.arcadia.operation.mapper.StatisticsMapper$DayRow">
+    WITH days AS (
+      <foreach collection="days" item="day" separator=" UNION ALL ">
+        SELECT CAST(#{day.date} AS DATE) AS report_date,CAST(#{day.startAt} AS DATETIME(6)) AS start_at,CAST(#{day.endAt} AS DATETIME(6)) AS end_at
+      </foreach>
+    )
+    SELECT d.report_date AS date,COALESCE(SUM(o.total_amount),0) AS revenue,COUNT(o.id) AS orders,
+      COALESCE(SUM((SELECT COUNT(*) FROM order_items i WHERE i.order_id=o.id)),0) AS sold
+    FROM days d LEFT JOIN orders o ON o.status=1 AND o.completed_at &gt;= d.start_at AND o.completed_at &lt; d.end_at
+    GROUP BY d.report_date ORDER BY d.report_date
+  </select>
+  <select id="games" resultType="com.arcadia.operation.mapper.StatisticsMapper$SalesRow">
+    SELECT g.id,g.name,COUNT(*) AS sold,SUM(i.final_price) AS revenue FROM orders o
+    JOIN order_items i ON i.order_id=o.id JOIN games g ON g.id=i.game_id
+    WHERE <include refid="completed"/>
+    GROUP BY g.id,g.name ORDER BY sold DESC,g.id ASC LIMIT #{limit}
+  </select>
+  <select id="categories" resultType="com.arcadia.operation.mapper.StatisticsMapper$SalesRow">
+    SELECT t.id,t.name,COUNT(*) AS sold,SUM(i.final_price) AS revenue FROM orders o
+    JOIN order_items i ON i.order_id=o.id JOIN game_terms gt ON gt.game_id=i.game_id
+    JOIN taxonomy_terms t ON t.id=gt.term_id AND t.type=0
+    WHERE <include refid="completed"/>
+    GROUP BY t.id,t.name ORDER BY t.id ASC
+  </select>
+  <select id="browse" resultType="com.arcadia.operation.mapper.StatisticsMapper$BrowseRow">
+    SELECT g.id,g.name,COUNT(*) AS views FROM activity_logs a JOIN games g ON g.id=a.game_id
+    WHERE a.action_type=0 AND a.created_at &gt;= #{start} AND a.created_at &lt; #{end}
+    GROUP BY g.id,g.name ORDER BY views DESC,g.id ASC LIMIT #{limit}
+  </select>
+</mapper>

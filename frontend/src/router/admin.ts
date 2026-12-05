@@ -8,7 +8,9 @@ import GameManageView from '../views/admin/GameManageView.vue'
 import GameEditView from '../views/admin/GameEditView.vue'
 import TaxonomyManageView from '../views/admin/TaxonomyManageView.vue'
 import PromotionManageView from '../views/admin/PromotionManageView.vue'
-import PendingStageView from '../views/common/PendingStageView.vue'
+import DashboardView from '../views/admin/DashboardView.vue'
+import SalesReportView from '../views/admin/SalesReportView.vue'
+import ActivityLogView from '../views/admin/ActivityLogView.vue'
 
 export const adminRoutes: RouteRecordRaw = {
   path: '/admin',
@@ -17,8 +19,8 @@ export const adminRoutes: RouteRecordRaw = {
   children: [
     {
       path: '',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '运营总览', stage: 'S4.6 · 运营管理' },
+      component: DashboardView,
+      meta: { access: 'ADMIN', title: '运营总览' },
     },
     {
       path: 'games',
@@ -57,13 +59,13 @@ export const adminRoutes: RouteRecordRaw = {
     },
     {
       path: 'reports',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '统计报表', stage: 'S4.6 · 运营管理' },
+      component: SalesReportView,
+      meta: { access: 'ADMIN', title: '统计报表' },
     },
     {
       path: 'activity-logs',
-      component: PendingStageView,
-      meta: { access: 'ADMIN', title: '行为日志', stage: 'S4.6 · 运营管理' },
+      component: ActivityLogView,
+      meta: { access: 'ADMIN', title: '行为日志' },
     },
     {
       path: 'email-tasks',

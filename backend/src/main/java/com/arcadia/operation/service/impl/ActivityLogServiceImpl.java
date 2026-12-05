@@ -1,5 +1,10 @@
 package com.arcadia.operation.service.impl;
 import com.arcadia.operation.mapper.ActivityLogMapper;
+import com.arcadia.operation.dto.ActivityLogQueryDTO;
+import com.arcadia.operation.vo.ActivityLogVO;
+import com.arcadia.operation.enums.ActivityType;
+import com.arcadia.common.result.PageResult;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.arcadia.operation.service.ActivityLogService;
 import com.arcadia.common.exception.*;
 import com.arcadia.common.web.ApiParamSupport;
@@ -19,4 +24,9 @@ public class ActivityLogServiceImpl implements ActivityLogService {
     }
     @Override @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
     public void recordPurchase(long userId,long gameId,long orderItemId,java.time.LocalDateTime at){if(mapper.insertPurchase(userId,gameId,orderItemId,at)!=1)throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);}
+    @Override @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    public PageResult<ActivityLogVO> list(ActivityLogQueryDTO q){
+        var p=mapper.page(new Page<ActivityLogMapper.ActivityRow>(q.page(),q.pageSize()),q.userId(),q.gameId(),q.actionType()==null?null:q.actionType().code(),q.startAt(),q.endAt());
+        return new PageResult<>(p.getRecords().stream().map(a->new ActivityLogVO(a.id().toString(),a.userId()==null?null:a.userId().toString(),a.username(),a.gameId().toString(),a.gameName(),ActivityType.fromCode(a.actionType()),a.orderNo(),ApiParamSupport.toInstant(a.createdAt()))).toList(),p.getTotal(),q.page(),q.pageSize(),p.getPages());
+    }
 }

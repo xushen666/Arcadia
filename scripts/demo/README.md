@@ -4,8 +4,8 @@
 
 ## 数据与工作目录
 
-- `catalog.json` 保存商品和模拟价格。语言及 Windows 配置已对照 Steam 公开商品数据。促销以完整导入首次创建促销的时刻为基准。
-- `media-manifest.json` 保存 120 个槽位的实际候选来源、格式、尺寸和哈希。候选文件的版权状态和技术校验独立记录。将取得的明确授权依据与对应槽位关联后，才使用 `APPROVED`；源文件哈希变化时重新核对。
+- `catalog.json` 保存商品、模拟价格及商品详情中的素材来源说明。语言及 Windows 配置已对照 Steam 公开商品数据。促销以完整导入首次创建促销的时刻为基准。
+- `media-manifest.json` 保存 120 张已导入图片的原始链接、格式、尺寸和 SHA-256。`APPROVED` 记录项目用户确认持有授权并指示上传本清单。更换文件时重新核对来源、发布依据和哈希。
 - `business-fixtures.json` 是账号、生命周期商品、订单、愿望单和购物车场景。夹具脚本使用现有 API 产生支付、游戏权益、行为日志和邮件任务。
 - `local/` 存放本地媒体缓存、导入日志、状态与随机测试凭证，由 Git 忽略。保留和目标数据库配套的 `import-state.json`、`fixture-state.json` 及本地测试账号信息。
 
@@ -22,10 +22,10 @@ python -X utf8 -m unittest discover -v -s scripts/demo -p 'test_import_catalog.p
 python -X utf8 scripts/demo/import_catalog.py --repo-root .
 ```
 
-脚本默认仅离线核对。需要重建本地媒体缓存时，执行以下命令。缺失许可的候选可用 `--candidates` 本地核验，上传校验仍按清单权限执行。
+脚本默认仅离线核对。需要重建本地媒体缓存时执行以下命令，默认下载并核验清单中已确认的文件。若要审查待确认的本地候选，可加 `--candidates`。
 
 ```powershell
-python -X utf8 scripts/demo/fetch_media.py --repo-root . --candidates
+python -X utf8 scripts/demo/fetch_media.py --repo-root .
 ```
 
 从同一个隔离环境运行以下命令。管理员密码按提示输入，也可临时通过 `ARCADIA_DEMO_ADMIN_USERNAME`、`ARCADIA_DEMO_ADMIN_PASSWORD` 传入进程。
@@ -36,7 +36,7 @@ python -X utf8 scripts/demo/import_catalog.py --repo-root . --apply
 python -X utf8 scripts/demo/run_fixtures.py --confirm-demo
 ```
 
-`--drafts-only` 录入元数据和分类，保留草稿。完整导入核验 120 张图片后上传、上架并创建促销。相同环境重跑时复用已有 ID，媒体由导入记录的哈希和对象 URL 共同验证。遇到写入结果不明时，按 API 核对状态文件中的待确认操作。夹具脚本以场景给定的请求键及首次确认价创建订单。过期用例自然等待约 30 分钟后，再运行以下检查。
+`--drafts-only` 录入元数据和分类，保留草稿。完整导入核验 120 张图片后上传、上架并创建促销。相同环境重跑时复用已有 ID，媒体由导入记录的哈希和对象 URL 共同验证。对于之前导入的草稿，脚本仅在原资料仍与清单一致时补记来源说明。遇到写入结果不明时，按 API 核对状态文件中的待确认操作。夹具脚本以场景给定的请求键及首次确认价创建订单。过期用例自然等待约 30 分钟后，再运行以下检查。原处于待支付状态的演示订单也会按同一调度规则取消，重跑脚本会复用这些订单。
 
 ```powershell
 python -X utf8 scripts/demo/run_fixtures.py --confirm-demo --check-expired

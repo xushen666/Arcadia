@@ -27,6 +27,8 @@ class FakeApi:
                             'url':f'https://images.invalid/{self.seq+1}.png'});g['media'].append(x);return x
             if path.endswith('/status'):
                 self.writes+=1;g['status']=data['status'];return copy.deepcopy(g)
+            if method=='PATCH' and len(parts)==4:
+                self.writes+=1;g.update(data);return copy.deepcopy(g)
         raise AssertionError((method,path))
 class Tests(unittest.TestCase):
     def test_manifest_counts_and_block(self):
@@ -66,4 +68,28 @@ class Tests(unittest.TestCase):
             self.assertTrue(api.games[0]['categories'])
             self.assertEqual([], api.games[0]['media'])
             self.assertEqual([], api.promos)
+
+    def test_notice_updates_only_unchanged_imported_draft(self):
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = read(BASE/'catalog.json')
+            game = copy.deepcopy(catalog['games'][0])
+            one = {'games': [game], 'promotions': []}
+            api = FakeApi()
+            path = Path(folder)/'state.json'
+            import_data(api, one, [], path, drafts_only=True)
+            original = game['write']['description']
+            notice = catalog['mediaNotice']
+            one['mediaNotice'] = notice
+
+            api.games[0]['description'] = '人工编辑'
+            with self.assertRaisesRegex(RuntimeError, 'description'):
+                import_data(api, one, [], path, drafts_only=True)
+            self.assertEqual('人工编辑', api.games[0]['description'])
+
+            api.games[0]['description'] = original
+            import_data(api, one, [], path, drafts_only=True)
+            self.assertEqual(original+'\n\n'+notice, api.games[0]['description'])
+            writes = api.writes
+            import_data(api, one, [], path, drafts_only=True)
+            self.assertEqual(writes, api.writes)
 if __name__=='__main__':unittest.main()

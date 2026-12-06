@@ -16,6 +16,12 @@ def save(p,obj):
     p=Path(p); p.parent.mkdir(parents=True,exist_ok=True)
     tmp=p.with_suffix(p.suffix+'.tmp'); tmp.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); tmp.replace(p)
 
+def game_payload(game, media_notice):
+    payload = game['write'].copy()
+    if media_notice:
+        payload['description'] = '\n\n'.join(filter(None, (payload['description'], media_notice)))
+    return payload
+
 def preflight(catalog,manifest,root,require_assets=False):
     games=catalog['games']; slots=manifest['media']; keys={g['key'] for g in games}
     assert len(games)==len(keys)==20
@@ -31,7 +37,7 @@ def preflight(catalog,manifest,root,require_assets=False):
         assert 0<=Decimal(p['salePrice'])<=prices[p['gameKey']]
         assert p['startOffsetHours']<p['endOffsetHours']
     for g in games:
-        w=g['write']; assert 0<len(w['name'])<=200 and 0<len(w['shortDescription'])<=500
+        w=game_payload(g, catalog.get('mediaNotice')); assert 0<len(w['name'])<=200 and 0<len(w['shortDescription'])<=500
         assert len(w['description'])<=20000 and len(w['description'].encode())<=60000
         assert len(w['developer'])<=150 and len(w['publisher'])<=150
         datetime.strptime(w['releaseDate'],'%Y-%m-%d')
@@ -126,18 +132,24 @@ def import_data(api,catalog,assets,state_path,drafts_only=False):
         all_games.setdefault(row['name'],[]).append(str(row['id']))
     ids={}
     for g in catalog['games']:
-        key=g['key']; marker='game:'+key; name=g['write']['name']; known=state['created'].get(marker)
+        payload = game_payload(g, catalog.get('mediaNotice'))
+        key=g['key']; marker='game:'+key; name=payload['name']; known=state['created'].get(marker)
         if known:
             if all_games.get(name)!=[known]: raise RuntimeError(f'{key} 已记录 ID 与现有商品不符，停止')
             gid=known
         else:
             if name in all_games: raise RuntimeError(f'{key} 同名商品已存在，先核对后将明确归属的 ID 写入本地 state；禁止自动覆盖')
-            gid=str(recorded_create(state,state_path,marker,lambda:api.call('POST','/admin/games',json=g['write'])))
+            gid=str(recorded_create(state,state_path,marker,lambda:api.call('POST','/admin/games',json=payload)))
         ids[key]=gid
-        detail=api.call('GET',f'/admin/games/{gid}')
+        resource = f'/admin/games/{gid}'
+        detail=api.call('GET',resource)
         if detail['status'] not in ('DRAFT','ON_SALE'): raise RuntimeError(f'{key} 状态不允许自动导入')
-        changes={k:v for k,v in g['write'].items() if detail.get(k)!=v}
-        # existing data modifications require explicit reconciliation; do not overwrite a previously imported game
+        changes = {field for field, value in payload.items() if detail.get(field) != value}
+        # 只给此前按清单导入的草稿补充来源声明，保留手动编辑。
+        if (known and detail['status'] == 'DRAFT' and catalog.get('mediaNotice') and changes == {'description'}
+                and detail.get('description') == g['write']['description']):
+            detail = api.call('PATCH', resource, json={'description': payload['description']})
+            changes = {field for field, value in payload.items() if detail.get(field) != value}
         if changes: raise RuntimeError(f'{key} 现有商品与清单不同，请人工核对字段 {sorted(changes)}')
         expected_c=sorted(terms['CATEGORY',n] for n in g['categories']);expected_t=sorted(terms['TAG',n] for n in g['tags'])
         actual_c=sorted(str(x['id']) for x in detail['categories']);actual_t=sorted(str(x['id']) for x in detail['tags'])

@@ -34,6 +34,8 @@ S5.2 支持 QQ 邮箱 465 隐式 TLS，用于模拟购买确认。发信默认�
 
 S5.3 已将验收数据迁入日常开发库 `arcadia`。20 款在售游戏、3 款生命周期商品、120 张正式商品图片和 30 笔订单可从原 IDEA 运行配置访问。商品详情注明「素材来源于网络，侵权请告知删除」。[S5.3 验收与迁移记录](docs/testing/s5.3-demo-acceptance.md)
 
+用户已确认跳过 S5.4 全站视觉优化。S5.5 已通过本地回归及生产构建验证，当前真实 OSS 读取返回 `UserDisable`，发布验收待恢复出图后关闭。[S5.5 验收与生产构建](docs/testing/s5.5-release-acceptance.md)
+
 ### 启动已迁移的本地商城
 
 1. 在仓库根目录运行 `docker compose start mysql redis`，启动原有开发容器。MySQL 使用 `127.0.0.1:3307/arcadia`，Redis 使用 `127.0.0.1:6380` 的 DB 0。
@@ -41,6 +43,8 @@ S5.3 已将验收数据迁入日常开发库 `arcadia`。20 款在售游戏、3 
 3. 打开 [本地商城](http://localhost:5173)。Spring Boot 使用 8080，Vue 的开发代理沿用原配置。日常启动直接使用迁移后的数据。
 
 演示管理员使用 Git 忽略的 `scripts/demo/local/.env` 中的 `ARCADIA_DEMO_ADMIN_USERNAME` 与 `ARCADIA_DEMO_ADMIN_PASSWORD`。玩家用户名为 `arcadia_demo_01` 至 `arcadia_demo_06`，对应 `scripts/demo/local/players.json` 的 `p1` 至 `p6`。原开发账号也已保留。[本地登录及原始隔离复现说明](scripts/demo/README.md)
+
+首次启动新开发环境时，配置本机 `.env` 后用 `docker compose up -d --wait mysql redis`。MySQL 镜像只在空数据卷导入 SQL，目标由 `MYSQL_DATABASE` 指定。手工执行 SQL 时须连接先创建的空库，S5.3 已迁移的日常数据库只需按上面的步骤启动。[独立测试库初始化与备份恢复](scripts/demo/README.md#空库初始化与备份恢复)
 
 ## 正式设计文档
 

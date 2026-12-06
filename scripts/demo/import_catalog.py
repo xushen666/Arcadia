@@ -16,6 +16,7 @@ def save(p,obj):
     p=Path(p); p.parent.mkdir(parents=True,exist_ok=True)
     tmp=p.with_suffix(p.suffix+'.tmp'); tmp.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); tmp.replace(p)
 
+# AI 辅助修订（S5.3）：复用商品说明字段展示演示素材来源。
 def game_payload(game, media_notice):
     payload = game['write'].copy()
     if media_notice:

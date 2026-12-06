@@ -199,7 +199,8 @@ class CatalogIntegrationTest {
         OSS client = mock(OSS.class);
         doThrow(new IllegalStateException(providerDiagnostic)).when(client).deleteObject("test-bucket", replacementKey);
         FileStorageServiceImpl failingStorage = new FileStorageServiceImpl(
-            new OssProperties("https://test-oss.arcadia.invalid", "test-bucket", "placeholder", "placeholder", null, null));
+            new OssProperties("https://test-oss.arcadia.invalid", "cn-guangzhou", "test-bucket",
+                "placeholder", "placeholder", null, null));
         ReflectionTestUtils.setField(failingStorage, "ossClient", client);
         when(storage.delete(replacementKey)).thenAnswer(call -> failingStorage.delete(replacementKey));
 

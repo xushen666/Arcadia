@@ -1,8 +1,13 @@
 package com.arcadia.infrastructure.storage;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 // AI 辅助生成（S4.1）：落实 S1.4 §5.4 与 S1.5 A06 对象清理和可检索脱敏待清理日志。
 @Component
@@ -15,6 +20,30 @@ public class ObjectCleanup {
     public ObjectCleanup(ObjectReferenceMapper objectReferenceMapper, FileStorageService fileStorageService) {
         this.objectReferenceMapper = objectReferenceMapper;
         this.fileStorageService = fileStorageService;
+    }
+
+    // AI 辅助修订（S5.1）：头像和媒体使用同一判定。只有提交前失败且确认回滚时才立即删除新对象。
+    public <T> T registerUpload(TransactionTemplate transaction, String key, String context,
+                                TransactionCallback<T> register) {
+        AtomicBoolean rolledBack = new AtomicBoolean();
+        try {
+            return transaction.execute(status -> {
+                try {
+                    return register.doInTransaction(status);
+                } catch (RuntimeException failure) {
+                    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        @Override
+                        public void afterCompletion(int completionStatus) {
+                            rolledBack.set(completionStatus == STATUS_ROLLED_BACK);
+                        }
+                    });
+                    throw failure;
+                }
+            });
+        } catch (RuntimeException failure) {
+            compensateFailedUpload(key, !rolledBack.get(), context);
+            throw failure;
+        }
     }
 
     /**
@@ -41,7 +70,7 @@ public class ObjectCleanup {
     /**
      * 数据库写入确定失败时补偿清理刚上传的新对象；不确定失败时先重新核实权威数据库引用。
      */
-    public void compensateFailedUpload(String uploadedObjectKey, boolean outcomeUncertain, String context) {
+    private void compensateFailedUpload(String uploadedObjectKey, boolean outcomeUncertain, String context) {
         if (uploadedObjectKey == null || uploadedObjectKey.isBlank()) {
             return;
         }
@@ -63,7 +92,9 @@ public class ObjectCleanup {
             return;
         }
         boolean deleted = fileStorageService.delete(uploadedObjectKey);
-        if (!deleted) {
+        if (deleted) {
+            log.info("[OSS-COMPENSATED] key={} context={} action=DELETE_AFTER_ROLLBACK", uploadedObjectKey, context);
+        } else {
             log.warn("[OSS-DEFERRED-CLEANUP] key={} reason=TX_ROLLBACK_{} action=VERIFY_DB_REFS_BEFORE_DELETE",
                 uploadedObjectKey, context);
         }

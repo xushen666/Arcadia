@@ -44,13 +44,17 @@ public class AvatarServiceImpl implements AvatarService {
     public AvatarResultVO uploadOrReplaceAvatar(long userId, MultipartFile file) {
         ImageValidator.ValidatedImage validated = imageValidator.validateAvatar(file);
         String newKey = fileStorageService.generateAvatarKey(userId, validated.extension());
+        String resolvedUrl = fileStorageService.resolveUrl(newKey);
+        if (resolvedUrl == null) {
+            throw new BusinessException(ErrorCode.STORAGE_UNAVAILABLE);
+        }
 
         // 先在数据库事务外上传新唯一对象，避免网络 I/O 长期占用行锁（S1.4 §5.4）
         fileStorageService.upload(newKey, validated.bytes(), validated.contentType());
 
         String previousKey;
         try {
-            previousKey = transactionTemplate.execute(status -> {
+            previousKey = objectCleanup.registerUpload(transactionTemplate, newKey, "AVATAR_UPLOAD", status -> {
                 User locked = userMapper.selectByIdForUpdate(userId);
                 if (locked == null) {
                     throw new BusinessException(ErrorCode.UNAUTHENTICATED);
@@ -60,26 +64,12 @@ public class AvatarServiceImpl implements AvatarService {
                 userMapper.updateAvatarKey(userId, newKey, nowUtc);
                 return oldKey;
             });
-        } catch (TransactionSystemException ex) {
-            objectCleanup.compensateFailedUpload(newKey, true, "AVATAR_UPLOAD");
+        } catch (TransactionSystemException | DataAccessException ex) {
             throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
-        } catch (BusinessException ex) {
-            objectCleanup.compensateFailedUpload(newKey, false, "AVATAR_UPLOAD");
-            throw ex;
-        } catch (DataAccessException ex) {
-            objectCleanup.compensateFailedUpload(newKey, true, "AVATAR_UPLOAD");
-            throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
-        } catch (RuntimeException ex) {
-            objectCleanup.compensateFailedUpload(newKey, true, "AVATAR_UPLOAD");
-            throw ex;
         }
 
         if (previousKey != null && !previousKey.equals(newKey)) {
             objectCleanup.cleanupReplacedOrRemovedKey(previousKey, "AVATAR_REPLACED");
-        }
-        String resolvedUrl = fileStorageService.resolveUrl(newKey);
-        if (resolvedUrl == null) {
-            throw new BusinessException(ErrorCode.STORAGE_UNAVAILABLE);
         }
         return new AvatarResultVO(resolvedUrl);
     }

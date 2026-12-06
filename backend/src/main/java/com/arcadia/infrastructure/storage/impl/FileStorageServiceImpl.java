@@ -3,6 +3,9 @@ package com.arcadia.infrastructure.storage.impl;
 import com.aliyun.oss.ClientBuilderConfiguration;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
+import com.aliyun.oss.OSSException;
+import com.aliyun.oss.common.auth.DefaultCredentialProvider;
+import com.aliyun.oss.common.comm.SignVersion;
 import com.aliyun.oss.model.ObjectMetadata;
 import com.arcadia.common.exception.BusinessException;
 import com.arcadia.common.exception.ErrorCode;
@@ -40,14 +43,15 @@ public class FileStorageServiceImpl implements FileStorageService {
 
     @Override
     public void upload(String objectKey, byte[] content, String contentType) {
-        OSS client = requireClient();
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(content.length);
         metadata.setContentType(contentType);
         try {
-            client.putObject(properties.bucket().trim(), objectKey, new ByteArrayInputStream(content), metadata);
+            requireClient().putObject(properties.bucket().trim(), objectKey, new ByteArrayInputStream(content), metadata);
+        } catch (BusinessException ex) {
+            throw ex;
         } catch (Exception ex) {
-            log.warn("OSS upload failed key={} errorType={}", objectKey, ex.getClass().getSimpleName());
+            log.warn("OSS upload failed key={} errorType={}", objectKey, errorType(ex));
             throw new BusinessException(ErrorCode.STORAGE_UNAVAILABLE);
         }
     }
@@ -61,7 +65,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             requireClient().deleteObject(properties.bucket().trim(), objectKey);
             return true;
         } catch (Exception ex) {
-            log.warn("OSS delete failed key={} errorType={}", objectKey, ex.getClass().getSimpleName());
+            log.warn("OSS delete failed key={} errorType={}", objectKey, errorType(ex));
             return false;
         }
     }
@@ -99,12 +103,15 @@ public class FileStorageServiceImpl implements FileStorageService {
                 conf.setConnectionTimeout(5000);
                 conf.setSocketTimeout(10000);
                 conf.setMaxErrorRetry(1);
-                this.ossClient = new OSSClientBuilder().build(
-                    properties.endpoint().trim(),
-                    properties.accessKeyId().trim(),
-                    properties.accessKeySecret().trim(),
-                    conf
-                );
+                // AI 辅助修订（S5.1）：V4 签名的凭证范围使用显式配置的 Region ID。
+                conf.setSignatureVersion(SignVersion.V4);
+                this.ossClient = OSSClientBuilder.create()
+                    .endpoint(properties.endpoint().trim())
+                    .region(properties.region().trim())
+                    .credentialsProvider(new DefaultCredentialProvider(
+                        properties.accessKeyId().trim(), properties.accessKeySecret().trim()))
+                    .clientConfiguration(conf)
+                    .build();
             }
             return this.ossClient;
         }
@@ -112,6 +119,14 @@ public class FileStorageServiceImpl implements FileStorageService {
 
     private String randomId() {
         return UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private String errorType(Exception ex) {
+        if (ex instanceof OSSException ossError && ossError.getErrorCode() != null
+            && ossError.getErrorCode().matches("[A-Za-z]{1,64}")) {
+            return ossError.getErrorCode();
+        }
+        return ex.getClass().getSimpleName();
     }
 
     @PreDestroy

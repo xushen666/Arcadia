@@ -67,6 +67,7 @@ class AuthIntegrationTest {
     static class InMemoryTestStorage implements FileStorageService {
         private final Map<String, byte[]> objects = new ConcurrentHashMap<>();
         private volatile boolean available = true;
+        private String avatarKeyOverride;
 
         void setAvailable(boolean available) {
             this.available = available;
@@ -83,10 +84,14 @@ class AuthIntegrationTest {
         void clear() {
             objects.clear();
             available = true;
+            avatarKeyOverride = null;
         }
 
         @Override
         public String generateAvatarKey(long userId, String extension) {
+            if (avatarKeyOverride != null) {
+                return avatarKeyOverride;
+            }
             return "test-oss/avatars/" + userId + "/" + UUID.randomUUID().toString().replace("-", "") + "." + extension;
         }
 
@@ -431,6 +436,22 @@ class AuthIntegrationTest {
         assertNotEquals(key1, key2);
         assertTrue(testStorage.exists(key1), "旧对象在访问期未确认前不能删除");
         assertTrue(testStorage.exists(key2));
+
+        // AI 辅助补验（S5.1）：上传完成后 MySQL 拒绝超出列长度的 Key，确认回滚才补偿。
+        String rejectedKey = "test-oss/avatars/" + "a".repeat(500) + ".png";
+        testStorage.avatarKeyOverride = rejectedKey;
+        mvc.perform(multipart("/api/v1/me/avatar")
+                .file(new MockMultipartFile("file", "rollback.png", "image/png", png1))
+                .with(req -> {
+                    req.setMethod("PUT");
+                    return req;
+                })
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+            .andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE"));
+        testStorage.avatarKeyOverride = null;
+        assertFalse(testStorage.exists(rejectedKey));
+        assertEquals(key2, jdbc.queryForObject("SELECT avatar_key FROM users WHERE username='carol_01'", String.class));
 
         // OSS 故障时上传返回 503 STORAGE_UNAVAILABLE，原头像引用不受破坏
         testStorage.setAvailable(false);

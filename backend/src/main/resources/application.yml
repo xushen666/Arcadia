@@ -56,6 +56,9 @@ mybatis-plus:
     db-config:
       id-type: auto
 logging:
+  level:
+    # AI 辅助修订（S5.1）：SDK 可能在 WARN 输出 OSS 原始错误响应，应用统一记录脱敏摘要。
+    com.aliyun.oss: "OFF"
   pattern:
     level: "%5p [requestId=%X{requestId:-}]"
 # S4：JWT、可信代理、限流、OSS 与一次性管理员初始化配置入口。
@@ -90,6 +93,7 @@ arcadia:
     recipient-per-window: ${ARCADIA_MAIL_RECIPIENT_PER_WINDOW:2}
   oss:
     endpoint: ${ARCADIA_OSS_ENDPOINT:}
+    region: ${ARCADIA_OSS_REGION:}
     bucket: ${ARCADIA_OSS_BUCKET:}
     access-key-id: ${ARCADIA_OSS_ACCESS_KEY_ID:}
     access-key-secret: ${ARCADIA_OSS_ACCESS_KEY_SECRET:}

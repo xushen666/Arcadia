@@ -97,7 +97,7 @@ class AuthServiceTest {
 
     @Test
     void unconfiguredOssDoesNotBlockStartupAndReturnsStorageUnavailableOnUpload() {
-        OssProperties emptyProps = new OssProperties("", "", "", "", "", "");
+        OssProperties emptyProps = new OssProperties("", "", "", "", "", "", "");
         FileStorageServiceImpl storage = new FileStorageServiceImpl(emptyProps);
 
         assertNull(storage.resolveUrl("arcadia/avatars/1/demo.png"));

@@ -11,6 +11,7 @@ public class OssConfig {
     @ConfigurationProperties(prefix = "arcadia.oss")
     public record OssProperties(
         String endpoint,
+        String region,
         String bucket,
         String accessKeyId,
         String accessKeySecret,
@@ -18,7 +19,7 @@ public class OssConfig {
         String publicBaseUrl
     ) {
         public boolean isConfigured() {
-            return notBlank(endpoint) && notBlank(bucket)
+            return notBlank(endpoint) && notBlank(region) && notBlank(bucket)
                 && notBlank(accessKeyId) && notBlank(accessKeySecret);
         }
 

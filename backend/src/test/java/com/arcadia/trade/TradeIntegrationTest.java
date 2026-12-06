@@ -8,6 +8,7 @@ import com.arcadia.catalog.enums.GameStatus;
 import com.arcadia.catalog.service.GameService;
 import com.arcadia.library.service.*;
 import com.arcadia.common.exception.*;
+import com.arcadia.common.web.ApiParamSupport;
 import com.arcadia.infrastructure.redis.RedisKey;
 import com.arcadia.notification.service.EmailTaskService;
 import com.arcadia.notification.vo.EmailContentVO;
@@ -359,9 +360,11 @@ class TradeIntegrationTest {
             var paid = pool.submit(() -> payments.pay(uid, no));
             try {
                 awaitSignal(paymentStaged, "payment staged before expiration");
-                awaitCondition(() -> Boolean.TRUE.equals(db.queryForObject(
-                    "SELECT expires_at<=UTC_TIMESTAMP(6) FROM orders WHERE order_no=?", Boolean.class, no)),
-                    "database deadline");
+                // 批量服务以应用时间筛选；测试期限由数据库写入。
+                var deadline = db.queryForObject("SELECT expires_at FROM orders WHERE order_no=?",
+                    java.time.LocalDateTime.class, no);
+                awaitCondition(() -> !ApiParamSupport.nowUtc().isBefore(ApiParamSupport.toInstant(deadline)),
+                    "application deadline");
                 var connection = new CompletableFuture<Long>();
                 var expiry = pool.submit(() ->
                     inTransaction(connection, () -> { orders.expireBatch(); return null; }));

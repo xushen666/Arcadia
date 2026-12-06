@@ -32,6 +32,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -118,7 +119,8 @@ class CatalogCacheFailureIntegrationTest {
         String originalCache = redis.opsForValue().get(key);
         assertNotNull(originalCache);
         long firstTtl = redis.getExpire(key, TimeUnit.MILLISECONDS);
-        assertTrue(firstTtl > 0 && firstTtl <= 12_000, "缓存须在促销生效前到期");
+        assertTrue(firstTtl > 0, "缓存应仍有效");
+        assertEquals(startsAt.toEpochMilli(), expiresAt(key), "缓存须在促销生效时到期");
 
         AtomicBoolean fault = new AtomicBoolean(true);
         AtomicInteger failures = new AtomicInteger();
@@ -153,7 +155,9 @@ class CatalogCacheFailureIntegrationTest {
         assertTrue(remainingTtl > 0 && remainingTtl < firstTtl, "缓存命中不延长过期时间");
 
         Instant waitUntil = startsAt.plusSeconds(3);
-        while (redis.opsForValue().get(key) != null && Instant.now().isBefore(waitUntil)) {
+        // Redis 到期与 Java 价格查询使用各自的时钟，两个条件都满足后再回源。
+        while (Instant.now().isBefore(waitUntil)
+            && (Instant.now().isBefore(startsAt) || redis.opsForValue().get(key) != null)) {
             Thread.sleep(50);
         }
         assertNull(redis.opsForValue().get(key), "旧值应自然过期");
@@ -163,8 +167,13 @@ class CatalogCacheFailureIntegrationTest {
         String renewedCache = redis.opsForValue().get(key);
         assertNotNull(renewedCache);
         assertNotEquals(originalCache, renewedCache);
-        long renewedTtl = redis.getExpire(key, TimeUnit.MILLISECONDS);
-        assertTrue(renewedTtl > 0 && renewedTtl <= 60_000, "活动价格的缓存须在促销结束前到期");
+        assertEquals(startsAt.plusSeconds(60).toEpochMilli(), expiresAt(key),
+            "活动价格的缓存须在促销结束时到期");
+    }
+
+    private Long expiresAt(String key) {
+        return redis.execute(new DefaultRedisScript<>("return redis.call('PEXPIRETIME', KEYS[1])", Long.class),
+            List.of(key));
     }
 
     private void updatePrice(String price) {

@@ -20,13 +20,15 @@ Arcadia 是《网络应用架构设计与开发》课程的数字游戏商城项
 
 ## 当前进度
 
-S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化已通过本地验收，后端测试与构建、前端锁文件与构建、隔离 MySQL/Redis 和浏览器联调均已验证。S3 已合并。S4 六个模块已通过最终验收，满足阶段关闭及 PR 合并条件。后端 50 项自动化测试、前端类型检查及生产构建通过，Chromium 已补验 25 个视图的重点交互。PR #4–#9 保持草稿，由用户决定是否合并。真实 OSS、SMTP 及部署验收留 S5。详见 [S4.7 关闭审查](docs/testing/s4-unified-acceptance.md)。认证首次启用或故障恢复请先阅读 [安全周期初始化与恢复](docs/testing/auth-recovery.md)。详见 [S4 测试记录](docs/testing/test-results.md)。
+S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、页面规划、视觉规范及覆盖 25 个页面视图的 Mock 交互原型 V1.0。S2.5 综合设计审查和 V01–V03 最终浏览器回归均通过，S2 于 2026 年 12 月 5 日正式关闭。S3 工程初始化已通过本地验收并合并。S4 六个模块已通过最终验收并合入 `main`，后端 50 项自动化测试、前端类型检查及生产构建通过，Chromium 已补验 25 个视图的重点交互。[S4.7 关闭审查](docs/testing/s4-unified-acceptance.md) · [S4 测试记录](docs/testing/test-results.md) · [认证首次启用和故障恢复](docs/testing/auth-recovery.md)
 
 [交互原型的运行方式和功能清单](docs/prototypes/s2.3/README.md) · [浏览器截图](docs/prototypes/s2.3/SCREENSHOTS.md) · [交互验证记录](docs/prototypes/s2.3/browser-checks.txt)
 
 ## 开发运行
 
 本地 Vue 使用 5173，Spring Boot 使用 8080，Arcadia 的 MySQL 和 Redis 分别映射到 3307 和 6380。前端按锁文件运行 `npm ci`，Swagger 仅在后端 dev profile 下开放。[运行步骤与实际验收记录](docs/design/Arcadia-S3-工程初始化-V1.1.md)
+
+S5.1 在 `s5-integration-deployment` 集成广州阿里云 OSS。将 `.env.example` 中的 OSS 配置加载到 Spring Boot 启动进程，真实 RAM 凭证从本机 `.env` 提供。缺失 OSS 配置时应用仍可启动，图片上传返回 `503 STORAGE_UNAVAILABLE`。SMTP 保持关闭。[Bucket 配置、启动步骤和 S5.1 实测](docs/testing/s5.1-aliyun-oss.md)
 
 ## 正式设计文档
 

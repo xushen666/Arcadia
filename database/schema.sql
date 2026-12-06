@@ -1,8 +1,7 @@
 -- AI 辅助生成（S3）：依据 S1.2 V1.3 §5–6、S1.5 A01，首次初始化空库。
 -- MySQL 8.4 LTS / InnoDB；标识采用精确比较；UTC DATETIME(6)。
+-- AI 辅助修订（S5.5）：由连接显式选择已创建的空数据库。
 -- 不包含 DROP、TRUNCATE 或覆盖已有数据库的逻辑。跨表一致性由业务事务负责。
-CREATE DATABASE IF NOT EXISTS arcadia CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-USE arcadia;
 SET SESSION time_zone = '+00:00';
 
 CREATE TABLE users (

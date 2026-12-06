@@ -28,6 +28,11 @@ import tools.jackson.databind.json.JsonMapper;
 // AI 辅助生成（S3/S4.1）：无会话单 JWT 安全链，严格划分 PUBLIC、AUTH、PLAYER 与 ADMIN 边界。
 @Configuration
 public class SecurityConfig {
+    private static final String[] DEV_PATHS = {
+        "/api/v1/_dev/health", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",
+        "/swagger-ui.html", "/swagger-ui/**"
+    };
+
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -55,8 +60,11 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> {
                 if (dev) {
-                    auth.requestMatchers(HttpMethod.GET, "/api/v1/_dev/health", "/v3/api-docs",
-                        "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, DEV_PATHS).permitAll();
+                } else {
+                    // AI 辅助修订（S5.5）：Swagger 的 WebJar 资源独立于 springdoc 控制器开关。
+                    auth.requestMatchers(DEV_PATHS).denyAll();
+                    auth.requestMatchers("/webjars/swagger-ui/**").denyAll();
                 }
                 // PUBLIC 接口（6 个）
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll();

@@ -1,4 +1,4 @@
-# AI 辅助生成（S3）：生产部署与 JWT 接入仍待正式实现，dev 探针不可用。
+# AI 辅助修订（S5.5）：生产 profile 禁用文档。开发资源同时受 SecurityConfig 限制。
 server:
   address: 0.0.0.0
 springdoc:

@@ -8,10 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,6 +27,20 @@ class DefaultContextWiringTest {
     @Autowired FileStorageService fileStorageService;
     @Autowired ObjectReferenceMapper objectReferenceMapper;
     @Autowired MockMvc mvc;
+
+    // AI 辅助修订（S5.5）：非 dev 配置中管理员也不可访问探针、接口文档和 Swagger 静态文件。
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void blocksDeveloperResourcesForAuthenticatedAdminsOutsideDev() throws Exception {
+        for (String path : new String[] {
+            "/api/v1/_dev/health", "/v3/api-docs", "/swagger-ui/index.html",
+            "/webjars/swagger-ui/5.35.1/index.html"
+        }) {
+            mvc.perform(get(path))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+        }
+    }
 
     @Test
     void realContextBindsFileStorageServiceImplAndObjectReferenceMapperCleanly() throws Exception {

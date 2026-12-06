@@ -1,5 +1,5 @@
 -- AI 辅助生成（S3）：仅非敏感分类基础数据；不包含默认用户、口令或商业图片。
-USE arcadia;
+-- 由连接显式选择已执行 schema.sql 的新数据库。
 SET NAMES utf8mb4;
 SET SESSION time_zone = '+00:00';
 INSERT INTO taxonomy_terms (name, type, sort_order, created_at) VALUES

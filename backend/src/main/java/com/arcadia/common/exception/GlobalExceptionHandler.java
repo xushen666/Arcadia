@@ -87,7 +87,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Object>> unexpected(Exception exception) {
-        log.error("Unexpected exception type={}", exception.getClass().getSimpleName(), exception);
+        // AI 辅助修订（S5.5）：异常正文和嵌套原因可能包含查询参数。
+        StackTraceElement[] frames = exception.getStackTrace();
+        log.error("Unexpected exception type={} origin={}", exception.getClass().getSimpleName(),
+            frames.length == 0 ? "unknown" : frames[0]);
         return response(ErrorCode.INTERNAL_ERROR, null);
     }
 

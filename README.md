@@ -34,7 +34,7 @@ S5.2 支持 QQ 邮箱 465 隐式 TLS，用于模拟购买确认。发信默认�
 
 S5.3 已将验收数据迁入日常开发库 `arcadia`。20 款在售游戏、3 款生命周期商品、120 张正式商品图片和 30 笔订单可从原 IDEA 运行配置访问。商品详情注明「素材来源于网络，侵权请告知删除」。[S5.3 验收与迁移记录](docs/testing/s5.3-demo-acceptance.md)
 
-用户已确认跳过 S5.4 全站视觉优化。S5.5 已通过本地回归及生产构建验证，当前真实 OSS 读取返回 `UserDisable`，发布验收待恢复出图后关闭。[S5.5 验收与生产构建](docs/testing/s5.5-release-acceptance.md)
+用户已确认跳过 S5.4 全站视觉优化。S5.5 候选发布验收通过。生产 JAR 和静态构建已实跑，OSS 恢复后 120 张原图全部通过 Chromium 复验。[S5.5 验收与生产构建](docs/testing/s5.5-release-acceptance.md)
 
 ### 启动已迁移的本地商城
 

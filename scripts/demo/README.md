@@ -2,6 +2,19 @@
 
 沿用准备包中 20 款商品、9 个分类、17 个标签、6 个精选、8 项促销、6 名玩家及 30 个订单场景。验收依据和实际结果见 [S5.3 记录](../../docs/testing/s5.3-demo-acceptance.md) 与 [25 视图矩阵](acceptance.md)。
 
+## 日常开发与本地登录
+
+现有演示数据已迁入 `127.0.0.1:3307/arcadia`。使用原 `Arcadia Full Stack` 配置启动，日常启动无需再次运行导入、素材下载或订单夹具。以下隔离导入步骤供原始验收复现使用。[日常启动](../../README.md#启动已迁移的本地商城)
+
+管理员的用户名和密码保存在本机 Git 忽略的 `local/.env` 的 `ARCADIA_DEMO_ADMIN_USERNAME` 和 `ARCADIA_DEMO_ADMIN_PASSWORD`。该文件中的旧隔离环境数据库和 JWT 配置用于保留原始验收环境。IDEA 平时加载仓库根目录 `.env`。玩家 `arcadia_demo_01` 至 `arcadia_demo_06` 的密码仍分别保存在 `local/players.json` 的 `p1` 至 `p6`。
+
+在仓库根目录可按需选择以下一条 PowerShell 命令，将对应测试密码复制到剪贴板。
+
+```powershell
+((Select-String -Path scripts/demo/local/.env -Pattern '^ARCADIA_DEMO_ADMIN_PASSWORD=').Line -split '=', 2)[1] | Set-Clipboard
+(Get-Content -Raw scripts/demo/local/players.json | ConvertFrom-Json).p1.password | Set-Clipboard
+```
+
 ## 数据与工作目录
 
 - `catalog.json` 保存商品、模拟价格及商品详情中的素材来源说明。语言及 Windows 配置已对照 Steam 公开商品数据。促销以完整导入首次创建促销的时刻为基准。

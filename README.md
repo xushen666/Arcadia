@@ -32,7 +32,15 @@ S5.1 在 `s5-integration-deployment` 集成广州阿里云 OSS。将 `.env.examp
 
 S5.2 支持 QQ 邮箱 465 隐式 TLS，用于模拟购买确认。发信默认关闭，真实联调需先核对隔离队列和受控邮箱。后台显示的 `SENT` 表示 SMTP 接受。[SMTP 配置、复现与验收记录](docs/testing/s5.2-smtp.md)
 
-S5.3 在本地隔离环境上架 20 款演示商品并上传 120 张图片，通过现有 API 生成 30 笔计划订单。演示商品详情注明「素材来源于网络，侵权请告知删除」，演示环境保持 SMTP 关闭。[演示脚本与运行说明](scripts/demo/README.md) · [S5.3 实测记录](docs/testing/s5.3-demo-acceptance.md)
+S5.3 已将验收数据迁入日常开发库 `arcadia`。20 款在售游戏、3 款生命周期商品、120 张正式商品图片和 30 笔订单可从原 IDEA 运行配置访问。商品详情注明「素材来源于网络，侵权请告知删除」。[S5.3 验收与迁移记录](docs/testing/s5.3-demo-acceptance.md)
+
+### 启动已迁移的本地商城
+
+1. 在仓库根目录运行 `docker compose start mysql redis`，启动原有开发容器。MySQL 使用 `127.0.0.1:3307/arcadia`，Redis 使用 `127.0.0.1:6380` 的 DB 0。
+2. 在 IntelliJ IDEA 选择原有的 `Arcadia Full Stack`。也可分别运行 `Arcadia Backend` 和 `Arcadia Frontend`。原后端配置使用 `dev` profile，并加载根目录 `.env`。沿用现有 OSS 设置，保持 `ARCADIA_MAIL_ENABLED=false`。
+3. 打开 [本地商城](http://localhost:5173)。Spring Boot 使用 8080，Vue 的开发代理沿用原配置。日常启动直接使用迁移后的数据。
+
+演示管理员使用 Git 忽略的 `scripts/demo/local/.env` 中的 `ARCADIA_DEMO_ADMIN_USERNAME` 与 `ARCADIA_DEMO_ADMIN_PASSWORD`。玩家用户名为 `arcadia_demo_01` 至 `arcadia_demo_06`，对应 `scripts/demo/local/players.json` 的 `p1` 至 `p6`。原开发账号也已保留。[本地登录及原始隔离复现说明](scripts/demo/README.md)
 
 ## 正式设计文档
 

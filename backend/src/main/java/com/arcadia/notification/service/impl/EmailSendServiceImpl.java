@@ -4,12 +4,17 @@ import com.arcadia.notification.entity.EmailTask;
 import com.arcadia.notification.service.EmailSendService;
 import com.arcadia.notification.vo.EmailContentVO;
 import com.arcadia.infrastructure.redis.RedisKey;
+import jakarta.annotation.PostConstruct;
+import jakarta.mail.SendFailedException;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.mail.*;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.*;
@@ -44,7 +49,49 @@ import org.slf4j.LoggerFactory;
         @Value("${arcadia.notification.global-per-window:20}") int global,@Value("${arcadia.notification.recipient-per-window:2}") int recipient){
         this.sender=sender;this.redis=redis;this.json=json;this.enabled=enabled;this.from=from;this.global=Math.max(1,global);this.recipient=Math.max(1,recipient);
     }
-    @Override public boolean ready(){return enabled&&!from.isBlank()&&sender.getIfAvailable()!=null;}
+    // AI 辅助修订（S5.2）：校验实际 MailSender 配置，配置有误时保留任务和购买能力。
+    @PostConstruct
+    void reportInvalidConfiguration() {
+        if (enabled && !ready()) {
+            LoggerFactory.getLogger(getClass()).warn("Email dispatch disabled reason=MAIL_CONFIGURATION_ERROR");
+        }
+    }
+
+    @Override
+    public boolean ready() {
+        if (!enabled || !(sender.getIfAvailable() instanceof JavaMailSenderImpl smtp)
+            || !hasText(smtp.getHost()) || smtp.getPort() < 1 || smtp.getPort() > 65535
+            || !hasText(smtp.getUsername()) || !hasText(smtp.getPassword()) || !validFrom()) {
+            return false;
+        }
+        Properties properties = smtp.getJavaMailProperties();
+        boolean implicitTls = enabled(properties, "mail.smtp.ssl.enable");
+        boolean startTls = enabled(properties, "mail.smtp.starttls.enable");
+        return "smtp".equals(smtp.getProtocol())
+            && implicitTls != startTls
+            && (implicitTls || enabled(properties, "mail.smtp.starttls.required"))
+            && enabled(properties, "mail.smtp.auth")
+            && enabled(properties, "mail.smtp.ssl.checkserveridentity")
+            && !hasText(properties.getProperty("mail.smtp.ssl.trust"))
+            && (!"smtp.qq.com".equalsIgnoreCase(smtp.getHost()) || from.equalsIgnoreCase(smtp.getUsername()));
+    }
+
+    private boolean validFrom() {
+        try {
+            var address = new InternetAddress(from, true);
+            return from.contains("@") && from.equals(address.getAddress()) && !address.isGroup();
+        } catch (AddressException ex) {
+            return false;
+        }
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
+    private static boolean enabled(Properties properties, String name) {
+        return Boolean.parseBoolean(properties.getProperty(name));
+    }
     private String digest(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.trim().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException("Digest unavailable");}}
     @Override public long reserveBudget(String address){
         try{
@@ -61,9 +108,25 @@ import org.slf4j.LoggerFactory;
         try{
             SimpleMailMessage message=new SimpleMailMessage();
             message.setFrom(from);message.setTo(task.getRecipient());message.setSubject("Arcadia 购买确认");
-            message.setText("Arcadia 模拟商城购买确认\n订单号："+c.orderNo()+"\n游戏："+String.join("、",c.gameNames())+"\n模拟成交金额：CNY "+c.totalAmount()+"\n完成时间（UTC）："+c.purchasedAt()+"\n请前往 Arcadia 游戏库查看已获得的游戏权益。");
+            message.setText("Arcadia 模拟商城购买确认\n订单号："+c.orderNo()+"\n游戏："+String.join("、",c.gameNames())+"\n模拟成交金额：CNY "+c.totalAmount()+"\n完成时间（UTC）："+c.purchasedAt()+"\n请前往 Arcadia 游戏库查看已获得的游戏权益。\n此邮件仅确认模拟购买，不作为真实支付凭证。");
             sender.getObject().send(message);return new Outcome(true,false,null);
         }catch(MailAuthenticationException|MailParseException e){return new Outcome(false,true,"SMTP_PERMANENT_FAILURE");}
+        catch (MailSendException ex) {
+            if (hasInvalidRecipient(ex) || Arrays.stream(ex.getMessageExceptions()).anyMatch(this::hasInvalidRecipient)) {
+                return new Outcome(false, true, "SMTP_PERMANENT_FAILURE");
+            }
+            return new Outcome(false, false, "SMTP_TEMPORARY_FAILURE");
+        }
         catch(MailException e){return new Outcome(false,false,"SMTP_TEMPORARY_FAILURE");}
+    }
+
+    private boolean hasInvalidRecipient(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SendFailedException rejected && rejected.getInvalidAddresses() != null
+                && rejected.getInvalidAddresses().length > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 }

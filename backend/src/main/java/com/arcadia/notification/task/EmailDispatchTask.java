@@ -14,9 +14,12 @@ import org.slf4j.LoggerFactory;
         for(var candidate:tasks.due())try{
             var claimed=tasks.claim(candidate.getId(),sender::reserveBudget);if(claimed==null)continue;
             // claim 的短事务已提交，此处才进行网络发送。
+            // AI 辅助修订（S5.2）：记录领取和确认状态，无 SMTP 原始应答、收件地址或正文。
+            LoggerFactory.getLogger(getClass()).info("Email task claimed taskId={} retryCount={}",claimed.getId(),claimed.getRetryCount());
             var outcome=sender.send(claimed);
             boolean updated=outcome.accepted()?tasks.sent(claimed.getId(),claimed.getClaimToken()):tasks.failed(claimed.getId(),claimed.getClaimToken(),outcome.reason(),outcome.permanent());
             if(!updated)LoggerFactory.getLogger(getClass()).warn("Email claim no longer valid taskId={}",claimed.getId());
+            else if(outcome.accepted())LoggerFactory.getLogger(getClass()).info("Email accepted taskId={}",claimed.getId());
         }catch(RuntimeException e){LoggerFactory.getLogger(getClass()).warn("Email dispatch failed taskId={} type={}",candidate.getId(),e.getClass().getSimpleName());}
     }
 }

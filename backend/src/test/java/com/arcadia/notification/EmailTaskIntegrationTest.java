@@ -1,5 +1,6 @@
 package com.arcadia.notification;
 import com.arcadia.notification.entity.EmailTask;
+import com.arcadia.notification.service.EmailSendService;
 import com.arcadia.notification.service.EmailTaskService;
 import com.arcadia.notification.vo.EmailContentVO;
 import com.arcadia.notification.enums.EmailStatus;
@@ -14,6 +15,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Instant;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -23,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest @ActiveProfiles("test")
 class EmailTaskIntegrationTest {
     @Autowired JdbcTemplate db;@Autowired Environment env;@Autowired StringRedisTemplate redis;@Autowired TransactionTemplate tx;@Autowired EmailTaskService tasks;
+    @Autowired EmailSendService sender;
     private Long uid,oid,tid;
     @BeforeEach void setup(){
         assertEquals("arcadia_test",db.queryForObject("SELECT DATABASE()",String.class));
@@ -92,5 +96,40 @@ class EmailTaskIntegrationTest {
         assertEquals(1,reservations.get());
         assertEquals(EmailStatus.SENDING,tasks.detail(tid).status());
         assertEquals(0,tasks.detail(tid).retryCount());
+    }
+
+    // AI 辅助补验（S5.2）：执行真实 Lua，预算耗尽时只延期，保留首次领取标志。
+    @Test
+    void realRedisBudgetsLimitRecipientAndGlobalSends() throws Exception {
+        String globalKey = RedisKey.emailSendGlobal();
+        assertFalse(redis.hasKey(globalKey), "邮件预算测试要求未被调度器使用的隔离 Redis DB");
+        var fixtureKeys = new ArrayList<String>();
+        fixtureKeys.add(globalKey);
+        String address = tasks.detail(tid).recipient();
+        try {
+            fixtureKeys.add(budgetKey(address));
+            assertEquals(0, sender.reserveBudget(address));
+            assertEquals(0, sender.reserveBudget(address.toUpperCase(Locale.ROOT)));
+            assertNull(tasks.claim(tid, sender::reserveBudget));
+            assertEquals("2", redis.opsForValue().get(globalKey));
+            assertEquals(EmailStatus.PENDING, tasks.detail(tid).status());
+            assertEquals(0, tasks.detail(tid).retryCount());
+            assertNull(tasks.detail(tid).lastError());
+
+            for (int i = 2; i < 20; i++) {
+                String another = i + "-" + address;
+                fixtureKeys.add(budgetKey(another));
+                assertEquals(0, sender.reserveBudget(another));
+            }
+            assertTrue(sender.reserveBudget("over-" + address) > 0);
+            assertEquals("20", redis.opsForValue().get(globalKey));
+        } finally {
+            redis.delete(fixtureKeys);
+        }
+    }
+
+    private String budgetKey(String address) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(address.getBytes(StandardCharsets.UTF_8));
+        return RedisKey.emailSendRecipient(HexFormat.of().formatHex(digest));
     }
 }

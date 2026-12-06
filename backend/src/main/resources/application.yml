@@ -33,8 +33,13 @@ spring:
     password: ${ARCADIA_SMTP_PASSWORD:}
     properties:
       mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
-      mail.smtp.starttls.required: true
+      # AI 辅助修订（S5.2）：选择一种 TLS 模式，STARTTLS 模式必须升级连接。
+      mail.smtp.ssl.enable: ${ARCADIA_SMTP_SSL_ENABLED:false}
+      mail.smtp.ssl.checkserveridentity: true
+      mail.smtp.starttls.enable: ${ARCADIA_SMTP_STARTTLS_ENABLED:true}
+      mail.smtp.starttls.required: ${ARCADIA_SMTP_STARTTLS_ENABLED:true}
+      mail.debug: false
+      mail.debug.auth: false
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000

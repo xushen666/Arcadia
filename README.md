@@ -30,6 +30,8 @@ S1 系统详细设计于 2026 年 12 月 4 日冻结。S2 完成产品定位、�
 
 S5.1 在 `s5-integration-deployment` 集成广州阿里云 OSS。将 `.env.example` 中的 OSS 配置加载到 Spring Boot 启动进程，真实 RAM 凭证从本机 `.env` 提供。缺失 OSS 配置时应用仍可启动，图片上传返回 `503 STORAGE_UNAVAILABLE`。SMTP 保持关闭。[Bucket 配置、启动步骤和 S5.1 实测](docs/testing/s5.1-aliyun-oss.md)
 
+S5.2 支持 QQ 邮箱 465 隐式 TLS，用于模拟购买确认。发信默认关闭，真实联调需先核对隔离队列和受控邮箱。后台显示的 `SENT` 表示 SMTP 接受。[SMTP 配置、复现与验收记录](docs/testing/s5.2-smtp.md)
+
 ## 正式设计文档
 
 - [S1.1 总体架构设计 V1.3](docs/design/Arcadia-S1.1-总体架构设计-V1.3.md)

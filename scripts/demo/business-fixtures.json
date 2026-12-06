@@ -1,0 +1,371 @@
+{
+  "note": "隔离演示库专用；SMTP 必须关闭。账号密码由本地随机生成并经受控渠道保存，不提交。example.invalid 仅作非真实收件地址；若后端拒绝则改用符合规则的无投递测试地址并保持 SMTP 禁用。过期是业务情形，不是 EXPIRED 枚举。正常等待 30 分钟及过期任务，按冻结契约验证 PENDING/payable=false 或 CANCELLED，不直接改日常库。",
+  "users": [
+    {
+      "key": "p1",
+      "username": "arcadia_demo_01",
+      "email": "arcadia-demo-01@example.invalid",
+      "nickname": "晨星"
+    },
+    {
+      "key": "p2",
+      "username": "arcadia_demo_02",
+      "email": "arcadia-demo-02@example.invalid",
+      "nickname": "远行者"
+    },
+    {
+      "key": "p3",
+      "username": "arcadia_demo_03",
+      "email": "arcadia-demo-03@example.invalid",
+      "nickname": "夜城旅人"
+    },
+    {
+      "key": "p4",
+      "username": "arcadia_demo_04",
+      "email": "arcadia-demo-04@example.invalid",
+      "nickname": "山间来客"
+    },
+    {
+      "key": "p5",
+      "username": "arcadia_demo_05",
+      "email": "arcadia-demo-05@example.invalid",
+      "nickname": "星海拾荒者"
+    },
+    {
+      "key": "p6",
+      "username": "arcadia_demo_06",
+      "email": "arcadia-demo-06@example.invalid",
+      "nickname": "塔楼旅者"
+    }
+  ],
+  "orders": [
+    {
+      "userKey": "p1",
+      "scenarioKey": "p1-1",
+      "idempotencyKey": "1b7ae234-eacb-5f6d-9903-1a2dd0fc3e32",
+      "gameKeys": [
+        "steam-2358720"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p1",
+      "scenarioKey": "p1-2",
+      "idempotencyKey": "94b5f11a-8a8b-539a-986f-f3a2bfeda9a6",
+      "gameKeys": [
+        "steam-1091500"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p1",
+      "scenarioKey": "p1-3",
+      "idempotencyKey": "4221801f-b8fc-5d2b-a093-00f290eb4095",
+      "gameKeys": [
+        "steam-230410"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p1",
+      "scenarioKey": "p1-4",
+      "idempotencyKey": "38354514-8754-58d4-85ee-adbde9eb653f",
+      "gameKeys": [
+        "steam-413150"
+      ],
+      "action": "PENDING"
+    },
+    {
+      "userKey": "p1",
+      "scenarioKey": "p1-5",
+      "idempotencyKey": "9fab7f8b-9653-5a89-bae0-a7623403266e",
+      "gameKeys": [
+        "steam-1145360"
+      ],
+      "action": "CANCEL"
+    },
+    {
+      "userKey": "p2",
+      "scenarioKey": "p2-1",
+      "idempotencyKey": "99b2bd3f-ba6a-5480-ba7e-d73a070abe1a",
+      "gameKeys": [
+        "steam-1245620"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p2",
+      "scenarioKey": "p2-2",
+      "idempotencyKey": "4c36ee37-93f8-566a-b23a-b88a0946b7d8",
+      "gameKeys": [
+        "steam-1174180"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p2",
+      "scenarioKey": "p2-3",
+      "idempotencyKey": "10380c83-f649-56a3-87a5-5939fa561b04",
+      "gameKeys": [
+        "steam-440"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p2",
+      "scenarioKey": "p2-4",
+      "idempotencyKey": "7bcdeb75-6bbb-5630-8da7-6ec67df9ed20",
+      "gameKeys": [
+        "steam-292030"
+      ],
+      "action": "PENDING"
+    },
+    {
+      "userKey": "p2",
+      "scenarioKey": "p2-5",
+      "idempotencyKey": "60b66a87-c074-586f-ac81-45416b7b6cd5",
+      "gameKeys": [
+        "steam-504230"
+      ],
+      "action": "CANCEL"
+    },
+    {
+      "userKey": "p3",
+      "scenarioKey": "p3-1",
+      "idempotencyKey": "788b037e-0354-52f0-a961-ae32cd7ad6a4",
+      "gameKeys": [
+        "steam-413150"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p3",
+      "scenarioKey": "p3-2",
+      "idempotencyKey": "8f21e008-40c0-55ba-bad3-da3fee4a6d07",
+      "gameKeys": [
+        "steam-1086940"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p3",
+      "scenarioKey": "p3-3",
+      "idempotencyKey": "5decbf5b-c79d-59b6-97dd-087cf1b45b51",
+      "gameKeys": [
+        "steam-1145360",
+        "steam-367520"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p3",
+      "scenarioKey": "p3-4",
+      "idempotencyKey": "d6c8d352-7fac-58d5-b15a-c39bc856b0c7",
+      "gameKeys": [
+        "steam-105600"
+      ],
+      "action": "PENDING"
+    },
+    {
+      "userKey": "p3",
+      "scenarioKey": "p3-5",
+      "idempotencyKey": "11f6b111-8afe-59da-8388-64ad0a11fb8a",
+      "gameKeys": [
+        "steam-1551360"
+      ],
+      "action": "CANCEL"
+    },
+    {
+      "userKey": "p4",
+      "scenarioKey": "p4-1",
+      "idempotencyKey": "7f5a33cf-70a8-58aa-ab2e-9c18e657048a",
+      "gameKeys": [
+        "steam-292030"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p4",
+      "scenarioKey": "p4-2",
+      "idempotencyKey": "3f2611a2-c726-5f98-8609-399e989011ec",
+      "gameKeys": [
+        "steam-814380"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p4",
+      "scenarioKey": "p4-3",
+      "idempotencyKey": "3ee3da24-a9c7-5329-ae80-b313b44730c8",
+      "gameKeys": [
+        "steam-1426210"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p4",
+      "scenarioKey": "p4-4",
+      "idempotencyKey": "18b47a8e-89e0-5574-9cec-f9c9cb92a890",
+      "gameKeys": [
+        "steam-289070"
+      ],
+      "action": "PENDING"
+    },
+    {
+      "userKey": "p4",
+      "scenarioKey": "p4-5",
+      "idempotencyKey": "d7261697-583d-5731-a18a-ca344666b348",
+      "gameKeys": [
+        "steam-255710"
+      ],
+      "action": "CANCEL"
+    },
+    {
+      "userKey": "p5",
+      "scenarioKey": "p5-1",
+      "idempotencyKey": "678892da-082b-511d-8eec-1cc9d8115e23",
+      "gameKeys": [
+        "steam-504230"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p5",
+      "scenarioKey": "p5-2",
+      "idempotencyKey": "e13d1650-441b-52ed-b71e-c503ee9c2673",
+      "gameKeys": [
+        "steam-105600"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p5",
+      "scenarioKey": "p5-3",
+      "idempotencyKey": "bcefccc0-31e8-508b-b465-75748266ad77",
+      "gameKeys": [
+        "steam-1551360"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p5",
+      "scenarioKey": "p5-4",
+      "idempotencyKey": "50ce3127-a7f9-5d26-a4aa-1d03227e0ae1",
+      "gameKeys": [
+        "steam-2379780"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p5",
+      "scenarioKey": "p5-5",
+      "idempotencyKey": "92514a33-7faf-5608-9b69-ee0fe007271d",
+      "gameKeys": [
+        "steam-646570"
+      ],
+      "action": "EXPIRE"
+    },
+    {
+      "userKey": "p6",
+      "scenarioKey": "p6-1",
+      "idempotencyKey": "7da3780d-0d9f-55ac-bc0e-8e433595e309",
+      "gameKeys": [
+        "steam-289070"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p6",
+      "scenarioKey": "p6-2",
+      "idempotencyKey": "5bd70ea9-c20c-5356-afaf-89935e13e06c",
+      "gameKeys": [
+        "steam-255710"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p6",
+      "scenarioKey": "p6-3",
+      "idempotencyKey": "e9cce9aa-1a39-5b1d-9444-6497d6cf2a2f",
+      "gameKeys": [
+        "steam-646570"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p6",
+      "scenarioKey": "p6-4",
+      "idempotencyKey": "67794c52-222e-516d-b5b2-1fb8075707d9",
+      "gameKeys": [
+        "steam-2379780"
+      ],
+      "action": "PAY"
+    },
+    {
+      "userKey": "p6",
+      "scenarioKey": "p6-5",
+      "idempotencyKey": "f7a08d5c-f015-5973-a42b-c7f588e84020",
+      "gameKeys": [
+        "steam-2358720"
+      ],
+      "action": "EXPIRE"
+    }
+  ],
+  "additionalProducts": [
+    {
+      "name": "Arcadia 生命周期测试 · 草稿",
+      "status": "DRAFT"
+    },
+    {
+      "name": "Arcadia 生命周期测试 · 下架",
+      "status": "OFF_SALE"
+    },
+    {
+      "name": "Arcadia 生命周期测试 · 归档",
+      "status": "ARCHIVED"
+    }
+  ],
+  "wishlistAndCart": [
+    {
+      "userKey": "p1",
+      "wishlist": [
+        "steam-1086940",
+        "steam-814380"
+      ],
+      "cart": [
+        "steam-413150",
+        "steam-292030"
+      ]
+    },
+    {
+      "userKey": "p2",
+      "wishlist": [
+        "steam-2358720",
+        "steam-1145360"
+      ],
+      "cart": [
+        "steam-413150",
+        "steam-1426210"
+      ]
+    },
+    {
+      "userKey": "p3",
+      "wishlist": [
+        "steam-1245620",
+        "steam-289070"
+      ],
+      "cart": [
+        "steam-1091500"
+      ]
+    }
+  ],
+  "viewPlan": "各在售商品通过 API-14 产生至少 5 次真实 VIEW 请求，分布于游客和受控玩家；不得直接写日志。",
+  "orderProcedure": [
+    "POST /auth/register（仅缺失账号）",
+    "POST /auth/login",
+    "POST /me/checkout/quote（gameIds）",
+    "POST /me/orders（Idempotency-Key，items 使用报价的 gameId 和 finalPrice 作为 confirmedPrice）",
+    "PAY -> POST /me/orders/{orderNo}/pay；CANCEL -> POST /me/orders/{orderNo}/cancel；PENDING -> 不支付；EXPIRE -> 等待并验证调度与拒绝支付",
+    "重复执行前检查已有订单及原始幂等请求；不得根据变化后的新价格重放原请求。"
+  ]
+}

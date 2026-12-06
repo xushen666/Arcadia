@@ -1,0 +1,729 @@
+{
+  "schemaVersion": 1,
+  "baseline": "2d8ad4fea561abb431d7648f01bb24a85b10e70d",
+  "priceNote": "全部为教学模拟定价，非实时店价",
+  "games": [
+    {
+      "key": "steam-2358720",
+      "steamAppId": 2358720,
+      "englishName": "Black Myth: Wukong",
+      "sourcePage": "https://store.steampowered.com/app/2358720/",
+      "additionalSources": [
+        "https://www.heishenhua.com/"
+      ],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "黑神话：悟空",
+        "originalPrice": "268.00",
+        "developer": "Game Science",
+        "publisher": "Game Science",
+        "releaseDate": "2024-08-20",
+        "platforms": "PC",
+        "shortDescription": "踏上天命人的西游之旅，探索中国神话世界。",
+        "description": "以西游记及中国神话为灵感的动作角色扮演游戏。玩家探索不同地域，与妖怪和强敌交战，运用棍法、法术与变化应对不同战斗。",
+        "featuredSort": 1,
+        "languages": "English, French, German, Spanish - Spain, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Traditional Chinese, Italian, Turkish, Thai, Czech",
+        "minimumRequirements": "操作系统：Windows 10 64-bit；处理器：Intel Core i5-8400 / AMD Ryzen 5 1600；内存：16 GB RAM；显卡：NVIDIA GeForce GTX 1060 6GB / AMD Radeon RX 580 8GB；DirectX：Version 11；存储空间：130 GB available space",
+        "recommendedRequirements": "操作系统：Windows 10 64-bit；处理器：Intel Core i7-9700 / AMD Ryzen 5 5500；内存：16 GB RAM；显卡：NVIDIA GeForce RTX 2060 / AMD Radeon RX 5700 XT / INTEL Arc A750；DirectX：Version 12；存储空间：130 GB available space"
+      },
+      "categories": [
+        "动作",
+        "角色扮演"
+      ],
+      "tags": [
+        "单人",
+        "神话",
+        "高难度",
+        "剧情丰富"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=2358720&cc=us&l=english"
+    },
+    {
+      "key": "steam-1091500",
+      "steamAppId": 1091500,
+      "englishName": "Cyberpunk 2077",
+      "sourcePage": "https://store.steampowered.com/app/1091500/",
+      "additionalSources": [
+        "https://www.cdprojekt.com/en/media/news/cyberpunk-2077-is-out-now/"
+      ],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "赛博朋克 2077",
+        "originalPrice": "298.00",
+        "developer": "CD PROJEKT RED",
+        "publisher": "CD PROJEKT RED",
+        "releaseDate": "2020-12-10",
+        "platforms": "PC",
+        "shortDescription": "在夜之城中扮演雇佣兵 V，探索科技与权力交织的未来。",
+        "description": "围绕夜之城展开的开放世界角色扮演冒险。通过任务、对话、探索、战斗和角色成长塑造自己的经历，选择适合自己的行动方式。",
+        "featuredSort": 2,
+        "languages": "English, French, Italian, German, Spanish - Spain, Arabic, Czech, Hungarian, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Spanish - Latin America, Thai, Traditional Chinese, Turkish, Ukrainian",
+        "minimumRequirements": "操作系统：64-bit Windows 10；处理器：Core i7-6700 or Ryzen 5 1600；内存：12 GB RAM；显卡：GeForce GTX 1060 6GB or Radeon RX 580 8GB or Arc A380；DirectX：Version 12；存储空间：70 GB available space",
+        "recommendedRequirements": "操作系统：64-bit Windows 10；处理器：Core i7-12700 or Ryzen 7 7800X3D；内存：16 GB RAM；显卡：GeForce RTX 2060 SUPER or Radeon RX 5700 XT or Arc A770；DirectX：Version 12；存储空间：70 GB available space"
+      },
+      "categories": [
+        "角色扮演",
+        "动作"
+      ],
+      "tags": [
+        "开放世界",
+        "科幻",
+        "剧情丰富",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1091500&cc=us&l=english"
+    },
+    {
+      "key": "steam-1245620",
+      "steamAppId": 1245620,
+      "englishName": "ELDEN RING",
+      "sourcePage": "https://store.steampowered.com/app/1245620/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "艾尔登法环",
+        "originalPrice": "298.00",
+        "developer": "FromSoftware, Inc.",
+        "publisher": "Bandai Namco Entertainment / FromSoftware, Inc.",
+        "releaseDate": "2022-02-25",
+        "platforms": "PC",
+        "shortDescription": "以褪色者的身份探索交界地，挑战强敌与未知。",
+        "description": "在广阔的交界地自由探索遗迹、地下城和不同区域，寻找装备并培养角色。战斗强调观察、时机与策略，也支持不同的武器和能力组合。",
+        "featuredSort": 3,
+        "languages": "English, French, Italian, German, Spanish - Spain, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Spanish - Latin America, Thai, Traditional Chinese, Arabic",
+        "minimumRequirements": "操作系统：Windows 10；处理器：INTEL CORE I5-8400 or AMD RYZEN 3 3300X；内存：12 GB RAM；显卡：NVIDIA GEFORCE GTX 1060 3 GB or AMD RADEON RX 580 4 GB；DirectX：Version 12；存储空间：60 GB available space",
+        "recommendedRequirements": "操作系统：Windows 10/11；处理器：INTEL CORE I7-8700K or AMD RYZEN 5 3600X；内存：16 GB RAM；显卡：NVIDIA GEFORCE GTX 1070 8 GB or AMD RADEON RX VEGA 56 8 GB；DirectX：Version 12；存储空间：60 GB available space"
+      },
+      "categories": [
+        "动作",
+        "角色扮演"
+      ],
+      "tags": [
+        "开放世界",
+        "高难度",
+        "奇幻",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1245620&cc=us&l=english"
+    },
+    {
+      "key": "steam-1174180",
+      "steamAppId": 1174180,
+      "englishName": "Red Dead Redemption 2",
+      "sourcePage": "https://store.steampowered.com/app/1174180/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "荒野大镖客：救赎 2",
+        "originalPrice": "249.00",
+        "developer": "Rockstar Games",
+        "publisher": "Rockstar Games",
+        "releaseDate": "2019-12-05",
+        "platforms": "PC",
+        "shortDescription": "跟随亚瑟·摩根体验美国西部时代的故事。",
+        "description": "以西部帮派的生存困境为背景，结合开放世界探索、骑马、狩猎和叙事任务。玩家在广阔场景中体验人物关系与选择的后果。",
+        "featuredSort": 4,
+        "languages": "English, French, Italian, German, Spanish - Spain, Japanese, Korean, Polish, Russian, Simplified Chinese, Spanish - Latin America, Traditional Chinese, Portuguese - Brazil",
+        "minimumRequirements": "操作系统：Windows 10 - 64-bit；处理器：Intel® Core™ i5-2500K / AMD FX-6300；内存：8 GB RAM；显卡：Nvidia GeForce GTX 770 2GB / AMD Radeon R9 280 3GB；存储空间：150 GB available space",
+        "recommendedRequirements": "操作系统：Windows 10 - 64-bit；处理器：Intel® Core™ i7-4770K / AMD Ryzen 5 1500X；内存：12 GB RAM；显卡：Nvidia GeForce GTX 1060 6GB / AMD Radeon RX 480 4GB；存储空间：150 GB available space"
+      },
+      "categories": [
+        "冒险",
+        "动作"
+      ],
+      "tags": [
+        "开放世界",
+        "剧情丰富",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1174180&cc=us&l=english"
+    },
+    {
+      "key": "steam-413150",
+      "steamAppId": 413150,
+      "englishName": "Stardew Valley",
+      "sourcePage": "https://store.steampowered.com/app/413150/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "星露谷物语",
+        "originalPrice": "48.00",
+        "developer": "ConcernedApe",
+        "publisher": "ConcernedApe",
+        "releaseDate": "2016-02-26",
+        "platforms": "PC",
+        "shortDescription": "经营继承的农场，体验四季、村镇生活与探索。",
+        "description": "玩家可以耕种、养殖、钓鱼、采矿并与村民建立关系。农场建设和季节变化提供长期成长目标，也可以按自己的节奏开展活动。",
+        "featuredSort": null,
+        "languages": "English, German, Spanish - Spain, Japanese, Portuguese - Brazil, Russian, Simplified Chinese, French, Italian, Hungarian, Korean, Turkish",
+        "minimumRequirements": "处理器：2 Ghz；内存：2 GB RAM；显卡：256 mb video memory, shader model 3.0+；DirectX：Version 10；存储空间：500 MB available space"
+      },
+      "categories": [
+        "模拟经营",
+        "角色扮演"
+      ],
+      "tags": [
+        "独立游戏",
+        "休闲",
+        "像素风",
+        "合作"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=413150&cc=us&l=english"
+    },
+    {
+      "key": "steam-1086940",
+      "steamAppId": 1086940,
+      "englishName": "Baldur's Gate 3",
+      "sourcePage": "https://store.steampowered.com/app/1086940/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "博德之门 3",
+        "originalPrice": "298.00",
+        "developer": "Larian Studios",
+        "publisher": "Larian Studios",
+        "releaseDate": "2023-08-03",
+        "platforms": "PC",
+        "shortDescription": "在龙与地下城世界中组建队伍，展开回合制冒险。",
+        "description": "通过角色创建、队伍搭配、探索和对话推进剧情。战斗以回合制方式进行，地形、能力和队伍配合影响结果，选择会改变故事发展。",
+        "featuredSort": 5,
+        "languages": "English, French, German, Spanish - Spain, Polish, Russian, Simplified Chinese, Turkish, Portuguese - Brazil, Italian, Spanish - Latin America, Traditional Chinese, Ukrainian, Korean, Japanese",
+        "minimumRequirements": "操作系统：Windows 10 64-bit；处理器：Intel I5 4690 / AMD FX 8350 / Snapdragon X Elite；内存：8 GB RAM；显卡：Nvidia GTX 970 / RX 480 / Intel Arc A380 / Qualcomm Adreno X1 (4GB+ of VRAM)；DirectX：Version 11；存储空间：150 GB available space",
+        "recommendedRequirements": "操作系统：Windows 10 64-bit；处理器：Intel i7 8700K / AMD r5 3600；内存：16 GB RAM；显卡：Nvidia 2060 Super / RX 5700 XT / Intel Arc A580 (8GB+ of VRAM)；DirectX：Version 11；存储空间：150 GB available space"
+      },
+      "categories": [
+        "角色扮演",
+        "策略"
+      ],
+      "tags": [
+        "剧情丰富",
+        "回合制",
+        "奇幻",
+        "合作"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1086940&cc=us&l=english"
+    },
+    {
+      "key": "steam-292030",
+      "steamAppId": 292030,
+      "englishName": "The Witcher 3: Wild Hunt",
+      "sourcePage": "https://store.steampowered.com/app/292030/",
+      "additionalSources": [
+        "https://www.cdprojekt.com/en/capital-group/history/"
+      ],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "巫师 3：狂猎",
+        "originalPrice": "149.00",
+        "developer": "CD PROJEKT RED",
+        "publisher": "CD PROJEKT RED",
+        "releaseDate": "2015-05-19",
+        "platforms": "PC",
+        "shortDescription": "扮演猎魔人杰洛特，在奇幻大陆中寻找希里。",
+        "description": "玩家接受怪物委托、探索不同区域并参与人物故事。战斗可结合剑术、法印与道具，任务选择推动剧情和世界中的人物关系。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Arabic, Czech, Hungarian, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Traditional Chinese, Turkish, Simplified Chinese, Spanish - Latin America, Ukrainian",
+        "minimumRequirements": "操作系统：64-bit Windows 11；处理器：Core i5-8400 / Ryzen 5 2600；内存：12 GB RAM；显卡：GeForce GTX 1660 / Radeon RX 5500 XT 8GB / Arc A580；存储空间：60 SSD GB available space",
+        "recommendedRequirements": "操作系统：64-bit Windows 11；处理器：Intel Core i7 8700K / AMD Ryzen 5 3600X；内存：16 GB RAM；显卡：RTX 2060 Super / AMD Radeon RX 6600 XT / Intel Arc B580；存储空间：60 SSD GB available space"
+      },
+      "categories": [
+        "角色扮演",
+        "冒险"
+      ],
+      "tags": [
+        "开放世界",
+        "剧情丰富",
+        "奇幻",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=292030&cc=us&l=english"
+    },
+    {
+      "key": "steam-814380",
+      "steamAppId": 814380,
+      "englishName": "Sekiro: Shadows Die Twice",
+      "sourcePage": "https://store.steampowered.com/app/814380/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "只狼：影逝二度",
+        "originalPrice": "268.00",
+        "developer": "FromSoftware, Inc.",
+        "publisher": "Activision / FromSoftware, Inc.",
+        "releaseDate": "2019-03-22",
+        "platforms": "PC",
+        "shortDescription": "以忍者身份穿越战国风格的世界，磨炼格挡与剑术。",
+        "description": "战斗强调架势、弹反和进攻节奏。使用忍具与潜行探索复杂地形，在与强敌的较量中掌握攻击时机。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Japanese, Korean, Polish, Russian, Simplified Chinese, Thai, Traditional Chinese, Portuguese - Brazil",
+        "minimumRequirements": "处理器：Intel Core i3-2100 | AMD FX-6300；内存：4 GB RAM；显卡：NVIDIA GeForce GTX 760 | AMD Radeon HD 7950；DirectX：Version 11；存储空间：25 GB available space",
+        "recommendedRequirements": "处理器：Intel Core i5-2500K | AMD Ryzen 5 1400；内存：8 GB RAM；显卡：NVIDIA GeForce GTX 970 | AMD Radeon RX 570；DirectX：Version 11；存储空间：25 GB available space"
+      },
+      "categories": [
+        "动作",
+        "冒险"
+      ],
+      "tags": [
+        "高难度",
+        "单人",
+        "剧情丰富"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=814380&cc=us&l=english"
+    },
+    {
+      "key": "steam-1145360",
+      "steamAppId": 1145360,
+      "englishName": "Hades",
+      "sourcePage": "https://store.steampowered.com/app/1145360/",
+      "additionalSources": [
+        "https://www.supergiantgames.com/games/hades/"
+      ],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "哈迪斯",
+        "originalPrice": "92.00",
+        "developer": "Supergiant Games",
+        "publisher": "Supergiant Games",
+        "releaseDate": "2020-09-17",
+        "platforms": "PC",
+        "shortDescription": "扮演冥界王子，在反复逃离冥界的过程中成长。",
+        "description": "每次挑战会遇到不同的战斗和能力组合。玩家借助诸神的祝福调整流派，在多次尝试中解锁人物对话与成长内容。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Korean, Portuguese - Brazil, Russian, Simplified Chinese, Polish, Japanese",
+        "minimumRequirements": "处理器：Dual Core 2.4 GHz；内存：4 GB RAM；显卡：1GB VRAM / DirectX 10+ support；存储空间：15 GB available space",
+        "recommendedRequirements": "处理器：Dual Core 3.0 GHz+；内存：8 GB RAM；显卡：2GB VRAM / DirectX 10+ support；存储空间：20 GB available space"
+      },
+      "categories": [
+        "动作",
+        "角色扮演"
+      ],
+      "tags": [
+        "独立游戏",
+        "Roguelike",
+        "神话",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1145360&cc=us&l=english"
+    },
+    {
+      "key": "steam-367520",
+      "steamAppId": 367520,
+      "englishName": "Hollow Knight",
+      "sourcePage": "https://store.steampowered.com/app/367520/",
+      "additionalSources": [
+        "https://www.hollowknight.com/"
+      ],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "空洞骑士",
+        "originalPrice": "58.00",
+        "developer": "Team Cherry",
+        "publisher": "Team Cherry",
+        "releaseDate": "2017-02-24",
+        "platforms": "PC",
+        "shortDescription": "探索圣巢地下王国，发现隐藏道路与遗迹。",
+        "description": "以手绘风格构建相互连通的地下世界。通过探索、战斗与获得新能力打开新的路线，逐步了解王国的历史。",
+        "featuredSort": null,
+        "languages": "English, French, German, Spanish - Spain, Korean, Simplified Chinese, Italian, Portuguese - Brazil, Russian, Japanese, Traditional Chinese",
+        "minimumRequirements": "操作系统：Windows 10 version 21H1 (build 19043) or newer；处理器：Intel Core i3-3240, AMD FX-4300；内存：4 GB RAM；显卡：GeForce GTX 560 Ti (1GB), Radeon HD 7750 (1GB)；DirectX：Version 10；存储空间：9 GB available space",
+        "recommendedRequirements": "操作系统：Windows 10 version 21H1 (build 19043) or newer；处理器：Intel Core i5-3470；内存：8 GB RAM；显卡：GeForce GTX 1050 (2GB), Radeon R9 380 (2GB)；DirectX：Version 10；存储空间：9 GB available space"
+      },
+      "categories": [
+        "动作",
+        "冒险",
+        "平台跳跃"
+      ],
+      "tags": [
+        "独立游戏",
+        "类银河恶魔城",
+        "高难度",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=367520&cc=us&l=english"
+    },
+    {
+      "key": "steam-504230",
+      "steamAppId": 504230,
+      "englishName": "Celeste",
+      "sourcePage": "https://store.steampowered.com/app/504230/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "蔚蓝",
+        "originalPrice": "68.00",
+        "developer": "Maddy Makes Games Inc. / Extremely OK Games, Ltd.",
+        "publisher": "Maddy Makes Games Inc.",
+        "releaseDate": "2018-01-25",
+        "platforms": "PC",
+        "shortDescription": "攀登塞莱斯特山，在精准跳跃中体验成长故事。",
+        "description": "围绕冲刺、攀爬和精准跳跃展开的二维平台游戏。不同关卡引入新的移动机制，玩家在挑战中逐步理解主角的内心历程。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Japanese, Portuguese - Brazil, Russian, Simplified Chinese",
+        "minimumRequirements": "处理器：Intel Core i3 M380；内存：2 GB RAM；显卡：Intel HD 4000；DirectX：Version 10；存储空间：1200 MB available space"
+      },
+      "categories": [
+        "平台跳跃",
+        "冒险"
+      ],
+      "tags": [
+        "独立游戏",
+        "像素风",
+        "高难度",
+        "剧情丰富"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=504230&cc=us&l=english"
+    },
+    {
+      "key": "steam-105600",
+      "steamAppId": 105600,
+      "englishName": "Terraria",
+      "sourcePage": "https://store.steampowered.com/app/105600/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "泰拉瑞亚",
+        "originalPrice": "36.00",
+        "developer": "Re-Logic",
+        "publisher": "Re-Logic",
+        "releaseDate": "2011-05-16",
+        "platforms": "PC",
+        "shortDescription": "挖掘、建造与战斗，在二维世界中自由冒险。",
+        "description": "探索由不同地形构成的世界，收集资源、制作装备、建设基地并挑战首领。成长路线与建筑玩法可以结合，也可与朋友共同探索。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Japanese, Korean, Traditional Chinese",
+        "minimumRequirements": "操作系统：Windows Xp, Vista, 7, 8/8.1, 10；处理器：2.0 Ghz；内存：2.5GB",
+        "recommendedRequirements": "操作系统：Windows 7, 8/8.1, 10；处理器：Dual Core 3.0 Ghz；内存：4GB"
+      },
+      "categories": [
+        "冒险",
+        "动作"
+      ],
+      "tags": [
+        "沙盒",
+        "像素风",
+        "合作",
+        "独立游戏"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=105600&cc=us&l=english"
+    },
+    {
+      "key": "steam-1426210",
+      "steamAppId": 1426210,
+      "englishName": "It Takes Two",
+      "sourcePage": "https://store.steampowered.com/app/1426210/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "双人成行",
+        "originalPrice": "198.00",
+        "developer": "Hazelight Studios",
+        "publisher": "Electronic Arts",
+        "releaseDate": "2021-03-26",
+        "platforms": "PC",
+        "shortDescription": "两名玩家合作穿越奇妙关卡，解决彼此依赖的挑战。",
+        "description": "专为双人合作设计的冒险，关卡不断引入新的机制。玩家需要沟通、配合与分工，推进两位主角的故事。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Traditional Chinese",
+        "minimumRequirements": "处理器：Intel Core i3-2100T or AMD FX 6100；内存：8 GB RAM；显卡：Nvidia GeForce GTX 660 or AMD R7 260x；DirectX：Version 11；存储空间：50 GB available space",
+        "recommendedRequirements": "处理器：Intel Core i5 3570K or AMD Ryzen 3 1300x；内存：16 GB RAM；显卡：Nvidia GeForce GTX 980 or AMD R9 290X；DirectX：Version 11；存储空间：50 GB available space"
+      },
+      "categories": [
+        "冒险",
+        "平台跳跃"
+      ],
+      "tags": [
+        "合作",
+        "剧情丰富",
+        "休闲"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1426210&cc=us&l=english"
+    },
+    {
+      "key": "steam-1551360",
+      "steamAppId": 1551360,
+      "englishName": "Forza Horizon 5",
+      "sourcePage": "https://store.steampowered.com/app/1551360/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "极限竞速：地平线 5",
+        "originalPrice": "248.00",
+        "developer": "Playground Games",
+        "publisher": "Xbox Game Studios",
+        "releaseDate": "2021-11-09",
+        "platforms": "PC",
+        "shortDescription": "驾驶不同汽车探索墨西哥风格的开放世界。",
+        "description": "在不同天气和地形中体验公路、越野与各类赛事。玩家可收集车辆、调整驾驶方式并参与开放世界活动。",
+        "featuredSort": 6,
+        "languages": "English, French, Italian, German, Spanish - Spain, Czech, Hungarian, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Spanish - Latin America, Traditional Chinese, Turkish",
+        "minimumRequirements": "操作系统：Windows 10 version 18362.0 or higher；处理器：Intel i5-4460 or AMD Ryzen 3 1200；内存：8 GB RAM；显卡：NVidia GTX 970, AMD RX 470, OR Intel Arc A380；DirectX：Version 12；存储空间：110 GB available space",
+        "recommendedRequirements": "操作系统：Windows 10 version 18362.0 or higher；处理器：Intel i5-8400 or AMD Ryzen 5 1500X；内存：16 GB RAM；显卡：NVidia GTX 1070, AMD RX 590, OR Intel Arc A750；DirectX：Version 12；存储空间：110 GB available space"
+      },
+      "categories": [
+        "竞速"
+      ],
+      "tags": [
+        "开放世界",
+        "多人",
+        "休闲"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=1551360&cc=us&l=english"
+    },
+    {
+      "key": "steam-289070",
+      "steamAppId": 289070,
+      "englishName": "Sid Meier’s Civilization VI",
+      "sourcePage": "https://store.steampowered.com/app/289070/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "文明 6",
+        "originalPrice": "199.00",
+        "developer": "Firaxis Games",
+        "publisher": "2K",
+        "releaseDate": "2016-10-21",
+        "platforms": "PC",
+        "shortDescription": "从早期文明发展到现代，通过科技、文化与外交竞争。",
+        "description": "回合制策略游戏，玩家建设城市、安排区域、发展科技并管理与其他文明的关系。不同胜利路线适合不同的发展策略。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Japanese, Korean, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Traditional Chinese",
+        "minimumRequirements": "处理器：Intel Core i3 2.5 Ghz or AMD Phenom II 2.6 Ghz or greater；内存：4 GB RAM；显卡：1 GB & AMD 5570 or nVidia 450 or Intel Integrated Graphics 530；DirectX：Version 11；存储空间：17 GB available space",
+        "recommendedRequirements": "处理器：Fourth Generation Intel Core i5 2.5 Ghz or AMD FX8350 4.0 Ghz or greater；内存：8 GB RAM；显卡：2GB & AMD 7970 or nVidia 770 or greater；DirectX：Version 11；存储空间：23 GB available space"
+      },
+      "categories": [
+        "策略"
+      ],
+      "tags": [
+        "回合制",
+        "历史",
+        "多人",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=289070&cc=us&l=english"
+    },
+    {
+      "key": "steam-255710",
+      "steamAppId": 255710,
+      "englishName": "Cities: Skylines",
+      "sourcePage": "https://store.steampowered.com/app/255710/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "城市：天际线",
+        "originalPrice": "108.00",
+        "developer": "Colossal Order",
+        "publisher": "Paradox Interactive",
+        "releaseDate": "2015-03-10",
+        "platforms": "PC",
+        "shortDescription": "规划道路、公共服务和城市发展，打造自己的城市。",
+        "description": "城市建设模拟游戏，围绕交通、土地用途、公共设施与财政管理展开。玩家需要平衡居民需求和基础设施，逐步扩展城市。",
+        "featuredSort": null,
+        "languages": "English, French, German, Spanish - Spain, Polish, Portuguese - Brazil, Russian, Simplified Chinese, Korean, Japanese",
+        "minimumRequirements": "操作系统：Windows® 10 Home 64 Bit；处理器：Intel® Core™ I7 930 | AMD® FX 6350；内存：8 GB RAM；显卡：Nvidia® GeForce™ GTS 450 (1 GB) | AMD® R7 250 (2 GB) | Intel Iris Xe G7 (Tiger Lake)；DirectX：Version 9.0c；存储空间：4 GB available space",
+        "recommendedRequirements": "操作系统：Windows® 10 Home 64 bit；处理器：Intel® Core™ I7 2700K | AMD® Ryzen 7 2700X；内存：16 GB RAM；显卡：Nvidia® GeForce™ GTX 580 (1.5 GB) | AMD® Radeon™ RX 560 (4 GB)；DirectX：Version 11；存储空间：4 GB available space"
+      },
+      "categories": [
+        "模拟经营",
+        "策略"
+      ],
+      "tags": [
+        "沙盒",
+        "休闲",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=255710&cc=us&l=english"
+    },
+    {
+      "key": "steam-646570",
+      "steamAppId": 646570,
+      "englishName": "Slay the Spire",
+      "sourcePage": "https://store.steampowered.com/app/646570/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "杀戮尖塔",
+        "originalPrice": "85.00",
+        "developer": "Mega Crit",
+        "publisher": "Mega Crit",
+        "releaseDate": "2019-01-23",
+        "platforms": "PC",
+        "shortDescription": "构筑卡组、选择路线，在不断变化的战斗中攀登高塔。",
+        "description": "将卡牌构筑与随机冒险结合，通过选择奖励、事件和遗物逐步形成战术。每场战斗要求根据敌人行动和当前卡组制定计划。",
+        "featuredSort": null,
+        "languages": "English, Simplified Chinese, French, German, Korean, Russian, Japanese, Polish, Ukrainian, Spanish - Spain, Italian, Dutch, Traditional Chinese, Turkish, Thai, Portuguese - Brazil, Vietnamese",
+        "minimumRequirements": "处理器：2.0 Ghz；内存：2 GB RAM；显卡：1Gb Video Memory, capable of OpenGL 3.0+ support (2.1 with ARB extensions acceptable)；存储空间：1 GB available space"
+      },
+      "categories": [
+        "策略",
+        "卡牌"
+      ],
+      "tags": [
+        "Roguelike",
+        "独立游戏",
+        "回合制",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=646570&cc=us&l=english"
+    },
+    {
+      "key": "steam-2379780",
+      "steamAppId": 2379780,
+      "englishName": "Balatro",
+      "sourcePage": "https://store.steampowered.com/app/2379780/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "小丑牌",
+        "originalPrice": "58.00",
+        "developer": "LocalThunk",
+        "publisher": "Playstack",
+        "releaseDate": "2024-02-20",
+        "platforms": "PC",
+        "shortDescription": "以扑克牌型和小丑牌组合构建独特的计分策略。",
+        "description": "玩家通过选择牌型、改变牌组和搭配小丑牌提升得分。不同牌组与道具组合带来不同的策略路径，目标是在连续挑战中达成分数要求。",
+        "featuredSort": null,
+        "languages": "English, French, Italian, German, Spanish - Spain, Dutch, Japanese, Polish, Portuguese - Brazil, Simplified Chinese, Spanish - Latin America, Traditional Chinese",
+        "minimumRequirements": "处理器：Intel Core i3；内存：1 GB RAM；显卡：OpenGL 2.1 compatible graphics card, integrated graphics；存储空间：150 MB available space"
+      },
+      "categories": [
+        "卡牌",
+        "策略"
+      ],
+      "tags": [
+        "Roguelike",
+        "独立游戏",
+        "休闲",
+        "单人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=2379780&cc=us&l=english"
+    },
+    {
+      "key": "steam-230410",
+      "steamAppId": 230410,
+      "englishName": "Warframe",
+      "sourcePage": "https://store.steampowered.com/app/230410/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "星际战甲",
+        "originalPrice": "0.00",
+        "developer": "Digital Extremes",
+        "publisher": "Digital Extremes",
+        "releaseDate": "2013-03-25",
+        "platforms": "PC",
+        "shortDescription": "操控战甲执行任务，收集装备并探索科幻世界。",
+        "description": "以第三人称行动和合作任务为核心的免费游戏。玩家可培养不同战甲和装备，参与任务并逐步解锁更多内容。",
+        "featuredSort": null,
+        "languages": "English, German, French, Italian, Korean, Spanish - Spain, Simplified Chinese, Russian, Japanese, Polish, Portuguese - Brazil, Traditional Chinese, Turkish, Ukrainian, Thai",
+        "minimumRequirements": "处理器：Intel Core i7 860, Intel Core i5 750, or AMD FX-4100 (SSE 4.2 support required)；内存：4 GB RAM；存储空间：75 GB available HD space"
+      },
+      "categories": [
+        "动作",
+        "射击"
+      ],
+      "tags": [
+        "科幻",
+        "合作",
+        "多人"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=230410&cc=us&l=english"
+    },
+    {
+      "key": "steam-440",
+      "steamAppId": 440,
+      "englishName": "Team Fortress 2",
+      "sourcePage": "https://store.steampowered.com/app/440/",
+      "additionalSources": [],
+      "metadataNote": "语言和 Windows 配置来自 Steam 美区官方商品数据。PC 发行日期沿用既定参考日期，商店地区可能相差一天。",
+      "write": {
+        "name": "军团要塞 2",
+        "originalPrice": "0.00",
+        "developer": "Valve",
+        "publisher": "Valve",
+        "releaseDate": "2007-10-10",
+        "platforms": "PC",
+        "shortDescription": "选择不同职业，在团队对抗中发挥各自职责。",
+        "description": "团队多人射击游戏，职业拥有不同武器、能力和战术定位。围绕地图目标、队伍协作和角色选择展开对抗。",
+        "featuredSort": null,
+        "languages": "English, Danish, Dutch, Finnish, French, German, Italian, Japanese, Norwegian, Polish, Portuguese - Portugal, Russian, Simplified Chinese, Spanish - Spain, Swedish, Traditional Chinese, Korean, Czech, Hungarian, Portuguese - Brazil, Turkish, Greek, Bulgarian, Romanian, Thai, Ukrainian, Spanish - Latin America",
+        "minimumRequirements": "处理器：1.7 GHz Processor or better；内存：512 MB RAM；DirectX：Version 8.1；存储空间：15 GB available space",
+        "recommendedRequirements": "处理器：Pentium 4 processor (3.0GHz, or better)；内存：1 GB RAM；DirectX：Version 9.0c；存储空间：15 GB available space"
+      },
+      "categories": [
+        "射击",
+        "动作"
+      ],
+      "tags": [
+        "多人",
+        "合作"
+      ],
+      "metadataSource": "https://store.steampowered.com/api/appdetails?appids=440&cc=us&l=english"
+    }
+  ],
+  "promotions": [
+    {
+      "gameKey": "steam-2358720",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "218.00",
+      "phase": "ACTIVE",
+      "startOffsetHours": -1,
+      "endOffsetHours": 336
+    },
+    {
+      "gameKey": "steam-1091500",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "149.00",
+      "phase": "ACTIVE",
+      "startOffsetHours": -1,
+      "endOffsetHours": 336
+    },
+    {
+      "gameKey": "steam-1174180",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "99.00",
+      "phase": "ACTIVE",
+      "startOffsetHours": -1,
+      "endOffsetHours": 336
+    },
+    {
+      "gameKey": "steam-1145360",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "64.00",
+      "phase": "ACTIVE",
+      "startOffsetHours": -1,
+      "endOffsetHours": 336
+    },
+    {
+      "gameKey": "steam-367520",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "39.00",
+      "phase": "ACTIVE",
+      "startOffsetHours": -1,
+      "endOffsetHours": 336
+    },
+    {
+      "gameKey": "steam-646570",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "59.00",
+      "phase": "ACTIVE",
+      "startOffsetHours": -1,
+      "endOffsetHours": 336
+    },
+    {
+      "gameKey": "steam-1086940",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "238.00",
+      "phase": "UPCOMING",
+      "startOffsetHours": 48,
+      "endOffsetHours": 384
+    },
+    {
+      "gameKey": "steam-1551360",
+      "name": "Arcadia 演示特惠",
+      "salePrice": "198.00",
+      "phase": "UPCOMING",
+      "startOffsetHours": 48,
+      "endOffsetHours": 384
+    }
+  ]
+}

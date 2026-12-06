@@ -8,6 +8,10 @@ node_modules/
 logs/
 *.log
 
+# 演示导入状态、临时凭证、素材缓存和 Python 编译产物
+/scripts/demo/local/
+/scripts/demo/__pycache__/
+
 # 本地环境变量和 Docker Compose 覆盖
 .env
 .env.*
